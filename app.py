@@ -20,8 +20,7 @@ from dashboard.legal_tax_page import render_legal_tax_page
 
 # Page Configuration
 st.set_page_config(
-    page_title="Fintech Affiliate AI Dashboard",
-    page_icon="📈",
+    page_title="Fintech Affiliate AI",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -46,7 +45,7 @@ st.markdown(
     .status-badge-online {
         background-color: #DEF7EC;
         color: #03543F;
-        padding: 4px 10px;
+        padding: 4px 12px;
         border-radius: 9999px;
         font-size: 0.75rem;
         font-weight: 600;
@@ -55,7 +54,7 @@ st.markdown(
     .status-badge-offline {
         background-color: #FEF08A;
         color: #713F12;
-        padding: 4px 10px;
+        padding: 4px 12px;
         border-radius: 9999px;
         font-size: 0.75rem;
         font-weight: 600;
@@ -68,28 +67,28 @@ st.markdown(
 
 
 def main():
-    # SIDEBAR SETUP (Section 7, 21)
+    # SIDEBAR SETUP
     with st.sidebar:
-        st.title("🎯 Fintech Affiliate AI")
+        st.title("Fintech Affiliate AI")
         st.caption("Nền tảng phân tích & tối ưu chiến dịch cá nhân")
 
         # System connection status
         api_online = check_api_health()
         if api_online:
             st.markdown(
-                '<div class="status-badge-online">🟢 Mock API Đang Kết Nối (8001)</div>',
+                '<div class="status-badge-online">Mock API Đang Kết Nối (8001)</div>',
                 unsafe_allow_html=True
             )
         else:
             st.markdown(
-                '<div class="status-badge-offline">🟡 Chế Độ Mô Phỏng Độc Lập</div>',
+                '<div class="status-badge-offline">Chế Độ Mô Phỏng Độc Lập</div>',
                 unsafe_allow_html=True
             )
 
         st.markdown("<br>", unsafe_allow_html=True)
 
-        # Simulation Tick Button (Section 12: Cơ chế cập nhật dữ liệu 15 phút)
-        if st.button("🔄 Làm mới / Mô phỏng cập nhật API", use_container_width=True, help="Mô phỏng thay đổi thị trường ngẫu nhiên 1.01-1.05"):
+        # Simulation Tick Button
+        if st.button("Làm mới / Mô phỏng cập nhật API", use_container_width=True, help="Mô phỏng thay đổi thị trường ngẫu nhiên 1.01-1.05"):
             tick_res = trigger_simulation_tick()
             st.success(f"Đã cập nhật: {tick_res.get('message', 'Thành công')}")
             st.rerun()
@@ -97,23 +96,23 @@ def main():
         st.markdown("---")
 
         # Navigation
-        st.subheader("🧭 Điều Hướng")
+        st.subheader("Điều Hướng")
         nav_choice = st.radio(
             "Chọn khu vực làm việc:",
             options=[
-                "📊 1. Tổng Quan Hiệu Suất",
-                "📑 2. Báo Cáo Doanh Thu",
-                "🤖 3. AI Dự Báo & Tối Ưu",
-                "💬 4. Trợ Lý AI Chatbot",
-                "⚖️ 5. Pháp Lý & Thuế"
+                "Tổng Quan Hiệu Suất",
+                "Báo Cáo Doanh Thu",
+                "AI Dự Báo & Tối Ưu",
+                "Trợ Lý AI Chatbot",
+                "Pháp Lý & Thuế"
             ],
             label_visibility="collapsed"
         )
 
         st.markdown("---")
 
-        # Global Filters (Section 7 & 8)
-        st.subheader("🔍 Bộ Lọc Dữ Liệu")
+        # Global Filters
+        st.subheader("Bộ Lọc Dữ Liệu")
 
         platform_filter = st.selectbox(
             "Nền tảng (Platform):",
@@ -144,7 +143,7 @@ def main():
             index=0
         )
 
-    # LOAD DATA (Tách data processing khỏi UI - Section 24)
+    # LOAD DATA
     filters_dict = {
         "platform": platform_filter,
         "month": month_filter,
@@ -158,15 +157,15 @@ def main():
     )
 
     # RENDER VIEW ACCORDING TO NAVIGATION
-    if "1. Tổng Quan" in nav_choice:
+    if nav_choice == "Tổng Quan Hiệu Suất":
         render_overview_page(df, filters_dict)
-    elif "2. Báo Cáo Doanh Thu" in nav_choice:
+    elif nav_choice == "Báo Cáo Doanh Thu":
         render_revenue_report_page(df, filters_dict)
-    elif "3. AI Dự Báo" in nav_choice:
+    elif nav_choice == "AI Dự Báo & Tối Ưu":
         render_ai_forecast_page(df, filters_dict)
-    elif "4. Trợ Lý AI Chatbot" in nav_choice:
+    elif nav_choice == "Trợ Lý AI Chatbot":
         render_chatbot_page(df, filters_dict)
-    elif "5. Pháp Lý & Thuế" in nav_choice:
+    elif nav_choice == "Pháp Lý & Thuế":
         render_legal_tax_page(df)
 
 

@@ -17,23 +17,12 @@ def render_legal_tax_page(df: pd.DataFrame = None, *args, **kwargs):
             df, _ = load_affiliate_data()
         except Exception:
             df = pd.DataFrame()
-    st.markdown("## ⚖️ Hỗ Trợ Pháp Lý & Module Cảnh Báo Thuế TNCN")
-    st.caption("Căn cứ theo Luật Thuế TNCN số 109/2025/QH15 và Luật Thương mại điện tử số 122/2025/QH15")
 
-    st.warning(
-        "⚠️ **TUYÊN BỐ MIỄN TRỪ TRÁCH NHIỆM PHÁP LÝ (LEGAL DISCLAIMER):**\n\n"
-        "Các nội dung dưới đây và công cụ tính toán chỉ mang tính chất **mô phỏng, hỗ trợ phân tích và giáo dục học thuật**, "
-        "dựa trên các ngưỡng quy định mới của **Luật Thuế TNCN số 109/2025/QH15** và **Luật TMĐT số 122/2025/QH15**.\n"
-        "Hệ thống **KHÔNG PHẢI là cơ quan thuế chính thức**, **KHÔNG tự động kê khai hay nộp thuế thay người dùng**, "
-        "và **KHÔNG kết nối trực tiếp với cổng thông tin Tổng cục Thuế**.\n\n"
-        "Người làm Affiliate cần liên hệ trực tiếp với cơ quan thuế quản lý hoặc chuyên gia kế toán để được hướng dẫn quyết toán theo hồ sơ thực tế."
-    )
-
+    st.markdown("## Hỗ Trợ Pháp Lý & Cảnh Báo Thuế TNCN")
     st.markdown("---")
 
-    # 1. LIVE TAX SIMULATION & ALERT MODULE (Mục tiêu 1.1.2)
-    st.subheader("🧮 1. Module Mô Phỏng & Cảnh Báo Nghĩa Vụ Thuế TNCN Tự Động")
-    st.caption("Hệ thống tự động tính toán nghĩa vụ thuế tạm tính dựa trên số liệu hoa hồng đang lọc trên Dashboard")
+    # LIVE TAX SIMULATION & ALERT MODULE
+    st.subheader("Mô Phỏng & Cảnh Báo Nghĩa Vụ Thuế TNCN Tự Động")
 
     total_commission = float(df["commission"].sum()) if (df is not None and not df.empty and "commission" in df.columns) else 0.0
     total_revenue = float(df["revenue"].sum()) if (df is not None and not df.empty and "revenue" in df.columns) else 0.0
@@ -68,25 +57,25 @@ def render_legal_tax_page(df: pd.DataFrame = None, *args, **kwargs):
     # Compliance Alert Banner
     if total_commission > 100_000_000:
         st.warning(
-            f"🔔 **CẢNH BÁO NGHĨA VỤ RÀ SOÁT & QUYẾT TOÁN THUẾ:**\n\n"
+            f"**CẢNH BÁO NGHĨA VỤ RÀ SOÁT & QUYẾT TOÁN THUẾ:**\n\n"
             f"Thu nhập hoa hồng tích lũy của bạn đạt **{int(total_commission):,} ₫** "
             f"(vượt mốc tham chiếu rà soát thuế 100 triệu đồng/năm hoặc tùy chỉnh theo ngưỡng miễn thuế mới của Luật Thuế TNCN số 109/2025/QH15). "
             f"Bạn thuộc diện cần tổng hợp chứng từ khấu trừ thuế TNCN điện tử từ các sàn để thực hiện **rà soát và quyết toán thuế TNCN cuối năm** trước ngày 30/04."
         )
     else:
         st.info(
-            f"ℹ️ **TRẠNG THÁI NGHĨA VỤ THUẾ:**\n\n"
+            f"**TRẠNG THÁI NGHĨA VỤ THUẾ:**\n\n"
             f"Thu nhập hoa hồng hiện tại là **{int(total_commission):,} ₫**. Các sàn TMĐT đã tự động thực hiện khấu trừ tạm tính 10% tại nguồn theo từng kỳ đối soát. "
             f"Hãy lưu giữ các chứng từ khấu trừ điện tử gửi qua email từ Shopee, Lazada và TikTok Shop."
         )
 
     st.markdown("---")
 
-    # 2. LEGAL FRAMEWORK DETAILS
+    # LEGAL FRAMEWORK DETAILS
     col1, col2 = st.columns(2)
 
     with col1:
-        st.subheader("📚 2. Khung Pháp Lý Mới Nhất Cho Tiếp Thị Liên Kết")
+        st.subheader("Khung Pháp Lý Cho Tiếp Thị Liên Kết")
         st.markdown(
             """
             - **Luật Thuế TNCN số 109/2025/QH15:**
@@ -102,7 +91,7 @@ def render_legal_tax_page(df: pd.DataFrame = None, *args, **kwargs):
             """
         )
 
-        st.subheader("🗓️ 3. Các Mốc Quyết Toán & Lưu Ý Thực Tiễn")
+        st.subheader("Các Mốc Quyết Toán & Lưu Ý Thực Tiễn")
         st.markdown(
             """
             - **Ngày 31/03:** Hạn cuối sàn TMĐT cấp chứng từ khấu trừ thuế TNCN điện tử cho cá nhân.
@@ -112,7 +101,7 @@ def render_legal_tax_page(df: pd.DataFrame = None, *args, **kwargs):
         )
 
     with col2:
-        st.subheader("🛡️ 4. Quy Định Cộng Đồng & Chống Gian Lận (Anti-Fraud)")
+        st.subheader("Quy Định Cộng Đồng & Chống Gian Lận")
         st.markdown(
             """
             - **Shopee Affiliate Program:**
@@ -126,7 +115,7 @@ def render_legal_tax_page(df: pd.DataFrame = None, *args, **kwargs):
             """
         )
 
-        st.subheader("💡 5. Khuyến Nghị Quản Lý Tài Chính & Dòng Tiền")
+        st.subheader("Khuyến Nghị Quản Lý Tài Chính & Dòng Tiền")
         st.markdown(
             """
             1. **Tách biệt dòng tiền:** Mở tài khoản ngân hàng riêng biệt phục vụ thu nhập Affiliate và chi phí quảng cáo.

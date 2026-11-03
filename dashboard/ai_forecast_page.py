@@ -1,8 +1,8 @@
 """
 AI Forecast & Campaign Optimization Page
 Implements Linear Regression forecasting, model evaluation (MAE/RMSE),
-rule-based strategic recommendations, and DNN architecture documentation.
-Complies with Section 13, 14, 15, 17 of requirements and Chapter 2 of CNDVTC.docx.
+and rule-based strategic recommendations.
+Complies with Section 13, 14, 17 of requirements.
 """
 
 import streamlit as st
@@ -13,36 +13,28 @@ import plotly.graph_objects as go
 from services.analytics import aggregate_by_month, aggregate_by_platform
 from services.recommendation import generate_recommendations
 from ai.linear_regression import train_and_forecast_monthly_revenue
-from ai.dnn_placeholder import get_dnn_architecture_spec
 from dashboard.charts import format_currency_vnd
 
 
 def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
     """Renders the AI Forecast and Campaign Optimization Page."""
-    st.markdown("## 🤖 AI Dự Báo Doanh Thu & Gợi Ý Tối Ưu Chiến Dịch")
-    st.caption("Ứng dụng Hồi quy tuyến tính (Linear Regression) & Hệ luật chuyên gia (Rule-based AI)")
-
-    st.info(
-        "💡 **Ghi chú về tính trung thực của Demo học thuật:**\n"
-        "- Mô hình dự báo sử dụng thuật toán **Linear Regression (Scikit-learn)** được huấn luyện trên chuỗi dữ liệu thực tế đang lọc.\n"
-        "- Đánh giá mô hình hiển thị đúng giá trị sai số thực nghiệm **MAE, RMSE, R²**.\n"
-        "- Các khuyến nghị chiến lược được sinh bởi hệ luật kinh doanh (Rule-based), không giả xưng là Reinforcement Learning."
-    )
+    st.markdown("## AI Dự Báo Doanh Thu & Gợi Ý Tối Ưu Chiến Dịch")
+    st.caption("Ứng dụng Hồi quy tuyến tính & Hệ luật chuyên gia")
 
     if df.empty:
-        st.warning("⚠️ Không có dữ liệu để thực hiện dự báo. Vui lòng mở rộng bộ lọc.")
+        st.warning("Không có dữ liệu để thực hiện dự báo. Vui lòng mở rộng bộ lọc.")
         return
 
     month_summary = aggregate_by_month(df)
     platform_summary = aggregate_by_platform(df)
 
-    # 1. LINEAR REGRESSION FORECAST SECTION (Section 14)
-    st.markdown("### 📈 1. Dự Báo Doanh Thu Tháng Tiếp Theo (Linear Regression)")
+    # GỘP DỰ BÁO VÀ ĐỀ XUẤT TỐI ƯU CHIẾN DỊCH
+    st.markdown("### Dự Báo Doanh Thu & Đề Xuất Tối Ưu Chiến Dịch")
 
     forecast_result = train_and_forecast_monthly_revenue(month_summary)
 
     if not forecast_result["success"]:
-        st.warning(f"⚠️ {forecast_result['message']}")
+        st.warning(forecast_result["message"])
     else:
         # Display forecast KPI highlights
         next_month = forecast_result["next_month"]
@@ -147,8 +139,8 @@ def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
 
     st.markdown("---")
 
-    # 2. STRATEGIC RECOMMENDATIONS (Section 17)
-    st.markdown("### 💡 2. Gợi Ý Tối Ưu Hóa Chiến Dịch & Phân Bổ Ngân Sách")
+    # ĐỀ XUẤT TỐI ƯU HÓA CHIẾN DỊCH & PHÂN BỔ NGÂN SÁCH (Được gộp liền mạch)
+    st.markdown("### Đề Xuất Tối Ưu Hóa & Phân Bổ Ngân Sách")
     st.caption("Các đề xuất tự động được tính toán dựa trên quy tắc nghiệp vụ ROI, CR và chi phí quảng cáo")
 
     recommendations = generate_recommendations(df, platform_summary, month_summary)
@@ -165,31 +157,3 @@ def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
             st.warning(f"**[{tag}] {title}**\n\n{desc}")
         else:
             st.info(f"**[{tag}] {title}**\n\n{desc}")
-
-    st.markdown("---")
-
-    # 3. DNN ARCHITECTURE PLACEHOLDER (Section 15: OPTIONAL / FUTURE EXTENSION)
-    st.markdown("### 🧠 3. Thiết Kế Mạng Nơ-ron Học Sâu (DNN) – Hướng Mở Rộng Tương Lai")
-    with st.expander("🔍 Xem thông số kiến trúc Deep Neural Network (Future Extension - CNDVTC Mục 2.3.3)"):
-        dnn_spec = get_dnn_architecture_spec()
-        st.markdown(f"**Trạng thái triển khai:** `{dnn_spec['status']}`")
-        st.markdown(f"**Công nghệ:** `{dnn_spec['framework']}` | **Loại mô hình:** `{dnn_spec['model_type']}`")
-        st.markdown(f"**Mục đích:** {dnn_spec['purpose']}")
-
-        col_dnn1, col_dnn2 = st.columns(2)
-        with col_dnn1:
-            st.markdown("**Cấu trúc các lớp (Layers):**")
-            st.code(
-                "Input Layer (Features chuẩn hóa: Ads, Clicks, Platform, Category, Seasonality)\n"
-                "   ↓\n"
-                "Hidden Layer 1: Dense(64 units, activation='relu') + Dropout(0.2)\n"
-                "   ↓\n"
-                "Hidden Layer 2: Dense(32 units, activation='relu') + Dropout(0.1)\n"
-                "   ↓\n"
-                "Output Layer: Dense(1 unit, activation='linear') [Dự báo Doanh Thu/Lợi Nhuận]",
-                language="text"
-            )
-        with col_dnn2:
-            st.markdown("**Thông số huấn luyện đề xuất:**")
-            st.write(dnn_spec["training_spec"])
-            st.caption(dnn_spec["academic_note"])

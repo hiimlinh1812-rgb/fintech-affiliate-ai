@@ -45,9 +45,9 @@ def export_to_excel(df: pd.DataFrame, platform_summary: pd.DataFrame, month_summ
     )
 
     # Title
-    ws_meta["B2"] = "BÁO CÁO HIỆU QUẢ TIẾP THỊ LIÊN KẾT (FINTECH AFFILIATE DASHBOARD)"
+    ws_meta["B2"] = "BÁO CÁO HIỆU QUẢ TIẾP THỊ LIÊN KẾT"
     ws_meta["B2"].font = title_font
-    ws_meta["B3"] = f"Thời gian trích xuất: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')} | Trạng thái: Demo Học Thuật"
+    ws_meta["B3"] = f"Thời gian trích xuất: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}"
     ws_meta["B3"].font = regular_font
 
     # Filters block
@@ -188,7 +188,7 @@ def export_to_pdf(df: pd.DataFrame, platform_summary: pd.DataFrame, filters: Dic
     story = []
 
     # Title & Subtitle
-    story.append(Paragraph("FINTECH AFFILIATE DASHBOARD - BÁO CÁO DOANH THU", title_style))
+    story.append(Paragraph("FINTECH AFFILIATE - BÁO CÁO DOANH THU", title_style))
     story.append(Paragraph(
         f"Xuất ngày: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')} | "
         f"Bộ lọc: Sàn: {filters.get('platform', 'Tất cả')} | "

@@ -19,14 +19,7 @@ def get_chatbot_instance() -> AffiliateChatbotAssistant:
 
 def render_chatbot_page(df: pd.DataFrame, filters: dict):
     """Renders the interactive AI Assistant conversational interface."""
-    st.markdown("## 💬 Trợ Lý AI Phân Tích Dữ Liệu (Fintech NLP Assistant)")
-    st.caption("Nguyên mẫu trợ lý hỏi đáp tự nhiên dựa trên dữ liệu thời gian thực của Dashboard")
-
-    st.info(
-        "🤖 **Cơ chế hoạt động:** Trợ lý sử dụng kỹ thuật xử lý ngôn ngữ tự nhiên "
-        "**TF-IDF + Cosine Similarity** để phân loại ý định người dùng và trích xuất câu trả lời "
-        "trực tiếp từ tập dữ liệu đang lọc. Không gọi API bên thứ ba, không bịa đặt số liệu."
-    )
+    st.markdown("## Trợ Lý AI Phân Tích Dữ Liệu")
 
     chatbot = get_chatbot_instance()
     month_summary = aggregate_by_month(df)
@@ -51,16 +44,16 @@ def render_chatbot_page(df: pd.DataFrame, filters: dict):
 
     prompt_to_send = None
     with q_col1:
-        if st.button("📊 Doanh thu hiện tại?", key="btn_q1", use_container_width=True):
+        if st.button("Doanh thu hiện tại?", key="btn_q1", use_container_width=True):
             prompt_to_send = "Doanh thu tháng này là bao nhiêu?"
     with q_col2:
-        if st.button("🏆 Top sản phẩm bán chạy?", key="btn_q2", use_container_width=True):
+        if st.button("Top sản phẩm bán chạy?", key="btn_q2", use_container_width=True):
             prompt_to_send = "Sản phẩm nào bán tốt nhất?"
     with q_col3:
-        if st.button("🏢 So sánh các sàn?", key="btn_q3", use_container_width=True):
+        if st.button("So sánh các sàn?", key="btn_q3", use_container_width=True):
             prompt_to_send = "So sánh hiệu quả giữa Shopee và Lazada?"
     with q_col4:
-        if st.button("📈 Dự đoán tháng tới?", key="btn_q4", use_container_width=True):
+        if st.button("Dự đoán tháng tới?", key="btn_q4", use_container_width=True):
             prompt_to_send = "Dự đoán doanh thu tháng tới?"
 
     # Display existing chat messages
@@ -82,11 +75,6 @@ def render_chatbot_page(df: pd.DataFrame, filters: dict):
         response = chatbot.answer_query(query, df, month_summary)
         answer_text = response["answer"]
 
-        # Append metadata
-        intent_tag = f"\n\n*(Ý định nhận diện: `{response['intent']}` - Độ tin cậy: {response['confidence']*100:.0f}%)*"
-        full_answer = answer_text + intent_tag
-
-        st.session_state.chat_messages.append({"role": "assistant", "content": full_answer})
+        st.session_state.chat_messages.append({"role": "assistant", "content": answer_text})
         with st.chat_message("assistant"):
-            st.markdown(full_answer)
-            st.caption(response["disclaimer"])
+            st.markdown(answer_text)

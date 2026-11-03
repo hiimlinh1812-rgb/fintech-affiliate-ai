@@ -1,5 +1,5 @@
 """
-Chatbot AI / NLP Assistant Module (Prototype)
+Chatbot AI / NLP Assistant Module
 Answers natural language queries using TF-IDF, Cosine Similarity, and dynamic data binding.
 Complies with Section 16 of requirements and Section 1.3.7, 2.3.4 of CNDVTC.docx.
 Extracts facts strictly from active dashboard data without fabricating numbers.
@@ -129,12 +129,12 @@ class AffiliateChatbotAssistant:
                 "intent": intent,
                 "confidence": round(confidence, 2),
                 "answer": "Hiện tại không có dữ liệu phù hợp với bộ lọc đã chọn để trả lời câu hỏi của bạn. Vui lòng kiểm tra lại bộ lọc.",
-                "disclaimer": "Prototype NLP Assistant (Data-Bound)"
+                "disclaimer": "Dữ liệu được trích xuất trực tiếp từ Dashboard hiện tại."
             }
 
         if intent == "revenue_query":
             answer = (
-                f"📊 **Báo cáo Doanh thu & Lợi nhuận:**\n"
+                f"**Báo cáo Doanh thu & Lợi nhuận:**\n"
                 f"- **Tổng doanh thu (GMV):** {int(kpis['total_revenue']):,} VND\n"
                 f"- **Tổng hoa hồng thực nhận:** {int(kpis['total_commission']):,} VND\n"
                 f"- **Tổng chi phí quảng cáo:** {int(kpis['total_ad_cost']):,} VND\n"
@@ -147,7 +147,7 @@ class AffiliateChatbotAssistant:
             if not top_prods.empty:
                 top_1 = top_prods.iloc[0]
                 answer = (
-                    f"🏆 **Sản phẩm dẫn đầu doanh số:**\n"
+                    f"**Sản phẩm dẫn đầu doanh số:**\n"
                     f"- **Tên sản phẩm:** {top_1['product_name']}\n"
                     f"- **Nền tảng:** {top_1['platform']} ({top_1['category']})\n"
                     f"- **Doanh thu:** {int(top_1['revenue']):,} VND\n"
@@ -161,14 +161,14 @@ class AffiliateChatbotAssistant:
 
         elif intent == "platform_comparison":
             if not plat_summary.empty:
-                lines = ["🏢 **So sánh hiệu quả giữa các sàn TMĐT:**"]
+                lines = ["**So sánh hiệu quả giữa các sàn TMĐT:**"]
                 for _, r in plat_summary.iterrows():
                     lines.append(
                         f"- **{r['platform']}:** Doanh thu: {int(r['revenue']):,} VND | "
                         f"Hoa hồng: {int(r['commission']):,} VND | ROI: {r['roi']:.2f}x"
                     )
                 top_p = plat_summary.iloc[0]
-                lines.append(f"\n💡 **Nhận xét:** Sàn **{top_p['platform']}** đang đóng góp lớn nhất vào thu nhập của bạn.")
+                lines.append(f"\n**Nhận xét:** Sàn **{top_p['platform']}** đang đóng góp lớn nhất vào thu nhập của bạn.")
                 answer = "\n".join(lines)
             else:
                 answer = "Chưa có dữ liệu nền tảng."
@@ -177,32 +177,32 @@ class AffiliateChatbotAssistant:
             forecast = train_and_forecast_monthly_revenue(month_summary)
             if forecast.get("success"):
                 answer = (
-                    f"📈 **Dự báo Doanh thu Tháng Kế Tiếp ({forecast['next_month']}):**\n"
+                    f"**Dự báo Doanh thu Tháng Kế Tiếp ({forecast['next_month']}):**\n"
                     f"- **Doanh thu dự báo:** ~{int(forecast['forecast_value']):,} VND\n"
                     f"- **Xu hướng:** {forecast['trend_direction']} "
                     f"({'+' if forecast['monthly_trend_delta'] > 0 else ''}{int(forecast['monthly_trend_delta']):,} ₫/tháng)\n"
                     f"- **Độ tin cậy mô hình:** R² = {forecast['r2']:.2f} | MAE = {int(forecast['mae']):,} VND\n"
-                    f"*(Dự báo bằng mô hình Scikit-learn Linear Regression trên chuỗi lịch sử)*"
+                    f"*(Dự báo dựa trên chuỗi dữ liệu lịch sử)*"
                 )
             else:
-                answer = f"⚠️ {forecast.get('message', 'Không đủ dữ liệu lịch sử để dự báo.')}"
+                answer = f"{forecast.get('message', 'Không đủ dữ liệu lịch sử để dự báo.')}"
 
         elif intent == "campaign_recommendation":
             from services.recommendation import generate_recommendations
             recs = generate_recommendations(df, plat_summary, month_summary)
-            lines = ["💡 **Gợi ý Tối ưu Chiến dịch từ Hệ thống (Rule-based AI):**"]
+            lines = ["**Gợi ý Tối ưu Chiến dịch từ Hệ thống:**"]
             for idx, r in enumerate(recs[:3], 1):
                 lines.append(f"**{idx}. [{r['tag']}] {r['title']}**\n   {r['description']}")
             answer = "\n\n".join(lines)
 
         else:
             answer = (
-                "👋 Tôi là **Trợ lý Phân tích Fintech Affiliate** (Prototype NLP Assistant).\n\n"
+                "Tôi là **Trợ lý Phân tích Fintech Affiliate**.\n\n"
                 "Bạn có thể hỏi tôi về:\n"
                 "- Doanh thu và hoa hồng hiện tại\n"
                 "- Sản phẩm nào bán tốt nhất\n"
                 "- So sánh hiệu quả Shopee, Lazada và TikTok Shop\n"
-                "- Dự báo doanh thu tháng tới bằng Linear Regression\n"
+                "- Dự báo doanh thu tháng tới\n"
                 "- Gợi ý tối ưu chi phí quảng cáo và chiến lược kinh doanh"
             )
 
@@ -210,5 +210,5 @@ class AffiliateChatbotAssistant:
             "intent": intent,
             "confidence": round(confidence, 2),
             "answer": answer,
-            "disclaimer": "Dữ liệu được trích xuất trực tiếp từ Dashboard hiện tại. Mô hình demo học thuật."
+            "disclaimer": "Dữ liệu được trích xuất trực tiếp từ Dashboard hiện tại."
         }
