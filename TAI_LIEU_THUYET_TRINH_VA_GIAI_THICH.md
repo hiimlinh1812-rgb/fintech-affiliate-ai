@@ -116,7 +116,7 @@ Khi trình chiếu trước giáo viên hoặc chia sẻ với các bạn, hãy 
   - Tự động nhận diện *"Sản phẩm ngôi sao"* (ROI cao $\ge 2.5$ + Doanh thu top 25%) để đề xuất tăng ngân sách.
   - Bật cờ *"Cảnh báo chi phí ads"* khi sản phẩm có doanh số cao nhưng ROI thấp ($< 1.3$).
   - Bật cờ *"Tối ưu Landing Page"* khi lượt nhấp (Clicks) cao nhưng tỷ lệ chuyển đổi (CR) thấp.
-- **Đặc Tả Kiến Trúc Deep Neural Network (DNN):** Trình bày tài liệu thiết kế mạng nơ-ron nhiều tầng dạng `Future Extension` để trả lời câu hỏi mở rộng của giảng viên.
+- **Đặc Tả Kiến Trúc Deep Neural Network (DNN):** Lưu dưới dạng đặc tả hướng mở rộng trong mã nguồn (`ai/dnn_placeholder.py`, chưa tích hợp lên giao diện hiện tại) để phục vụ câu hỏi mở rộng của giảng viên.
 
 ### 3.5. Tab 4: Trợ Lý AI Chatbot (NLP Assistant)
 - Cho phép người dùng gõ câu hỏi bằng tiếng Việt tự nhiên hoặc bấm vào 4 nút câu hỏi gợi ý nhanh.
@@ -129,10 +129,11 @@ Khi trình chiếu trước giáo viên hoặc chia sẻ với các bạn, hãy 
 - **Điểm ưu việt:** Câu trả lời lấy trực tiếp từ dữ liệu thực tế của Dashboard, không gọi OpenAI, không tốn phí và không bao giờ bịa đặt số liệu.
 
 ### 3.6. Tab 5: Hỗ Trợ Pháp Lý & Module Cảnh Báo Thuế TNCN
-- Căn cứ theo **Luật Thuế TNCN số 109/2025/QH15** và **Luật Thương mại điện tử số 122/2025/QH15**.
-- Tự động tính toán số thuế TNCN tạm khấu trừ 10% tại nguồn do sàn TMĐT thực hiện và hoa hồng thực nhận sau thuế.
-- Kích hoạt banner cảnh báo nghĩa vụ rà soát và quyết toán thuế cuối năm khi thu nhập/doanh thu tích lũy vượt ngưỡng thiết lập (ví dụ: mốc tham chiếu 100 triệu đồng/năm hoặc tùy chỉnh theo ngưỡng miễn thuế mới của Luật Thuế TNCN số 109/2025/QH15).
-- Nhắc nhở các mốc quyết toán thuế quan trọng (31/03 và 30/04), kèm khung cảnh báo miễn trừ trách nhiệm pháp lý rõ ràng.
+- Căn cứ theo **Luật Thuế TNCN số 109/2025/QH15 (điểm đ khoản 3 Điều 7)**, **Luật Thương mại điện tử số 122/2025/QH15**, **Nghị định 68/2026/NĐ-CP**, **Nghị định 141/2026/NĐ-CP** (áp dụng từ 01/01/2026) và **Công văn 7403/CT-TMĐT (06/10/2026)**.
+- Hiển thị tách riêng **Tạm khấu trừ TNCN 5%** và **Tạm khấu trừ GTGT 5%**, tính **Hoa Hồng Thực Nhận** (sau khi trừ cả hai khoản khấu trừ), kèm ghi chú: nếu tổng hoa hồng cả năm $\le$ 1 tỷ đồng thì phần đã tạm khấu trừ có thể được bù trừ/hoàn khi quyết toán.
+- Cơ sở so sánh ngưỡng bắt buộc là **Tổng Hoa Hồng (`commission`)**, không tính trên GMV (`revenue`), đối chiếu trực tiếp với ngưỡng **1.000.000.000 VNĐ/năm (1 tỷ đồng/năm)** theo năm dương lịch kèm ghi chú rõ phạm vi kỳ đang lọc (ví dụ: *"Kỳ đang lọc: 6 tháng"*).
+- Khi dữ liệu đang lọc có từ **3 tháng trở lên**, hiển thị thêm dòng **ước tính tham khảo quy đổi 12 tháng** (và lưu ý cảnh báo sớm nhẹ nếu mức quy đổi vượt 1 tỷ trong khi lũy kế thực tế chưa vượt) — không kích hoạt cảnh báo đã vượt ngưỡng.
+- Hiển thị rõ cảnh báo miễn trừ trách nhiệm trên giao diện: *"Công cụ mô phỏng, không thay thế tư vấn thuế"* cùng các mốc rà soát/quyết toán tham khảo (31/03 và 30/04).
 
 ---
 
@@ -195,8 +196,9 @@ python -m uvicorn api.mock_api:app --reload --port 8001
 # 3. Khởi chạy Giao diện Dashboard (Terminal 2)
 python -m streamlit run app.py
 
-# 4. Chạy kiểm thử tự động toàn bộ 18 ca test
-python -m unittest discover -s tests -p "test_*.py"
+# 4. Chạy kiểm thử tự động toàn bộ 23 ca test
+pytest -q
+# (Hoặc: python -m unittest discover -s tests -p "test_*.py")
 ```
 
 - **Địa chỉ truy cập Web:** [http://localhost:8501](http://localhost:8501)

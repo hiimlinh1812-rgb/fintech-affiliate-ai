@@ -169,3 +169,25 @@ def load_affiliate_data(platform: str = "All", region: str = "All", month: str =
     }
 
     return df, meta
+
+
+def get_month_options_from_data(df: pd.DataFrame) -> List[str]:
+    """Sinh danh sách tháng liên tục (min..max) trực tiếp từ dữ liệu đã nạp, mặc định 'Tất cả'."""
+    if df is None or df.empty:
+        return ["Tất cả"]
+
+    if "month" in df.columns:
+        valid_months = df["month"].dropna().astype(str)
+        valid_months = valid_months[valid_months.str.match(r"^\d{4}-\d{2}$")]
+    elif "date" in df.columns:
+        valid_months = pd.to_datetime(df["date"], errors="coerce").dropna().dt.strftime("%Y-%m")
+    else:
+        return ["Tất cả"]
+
+    if valid_months.empty:
+        return ["Tất cả"]
+
+    min_month = valid_months.min()
+    max_month = valid_months.max()
+    month_range = pd.period_range(start=min_month, end=max_month, freq="M").strftime("%Y-%m").tolist()
+    return ["Tất cả"] + month_range

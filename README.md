@@ -23,10 +23,12 @@ fintech_affiliate_ai/
 │   ├── __init__.py
 │   └── mock_api.py             # Máy chủ FastAPI giả lập API Shopee, Lazada, TikTok Shop (Port 8001)
 │
+├── config/
+│   ├── __init__.py
+│   └── tax_config.py           # Cấu hình tập trung tỷ lệ khấu trừ thuế (TNCN 5%, GTGT 5%) & ngưỡng 1 tỷ/năm
+│
 ├── data/
-│   ├── raw/                    # Dữ liệu API thô
-│   ├── sample/                 # Dữ liệu JSON mô phỏng đa kênh
-│   └── processed/              # Dữ liệu sau khi làm sạch & chuẩn hóa
+│   └── sample/                 # Dữ liệu JSON mô phỏng đa kênh (nguồn dữ liệu duy nhất của nguyên mẫu)
 │
 ├── services/
 │   ├── __init__.py
@@ -54,10 +56,11 @@ fintech_affiliate_ai/
 │
 ├── tests/
 │   ├── __init__.py
-│   ├── test_data.py            # Kiểm thử nạp, làm sạch và xử lý dữ liệu
+│   ├── test_data.py            # Kiểm thử nạp, làm sạch, lọc tháng và xử lý dữ liệu
 │   ├── test_metrics.py         # Kiểm thử các công thức tài chính và chia cho 0
 │   ├── test_api.py             # Kiểm thử các endpoint FastAPI
-│   └── test_ai.py              # Kiểm thử mô hình hồi quy và Chatbot Intent
+│   ├── test_ai.py              # Kiểm thử mô hình hồi quy và Chatbot Intent
+│   └── test_tax.py             # Kiểm thử cấu hình và mô phỏng thuế TNCN/GTGT & ngưỡng 1 tỷ/năm
 │
 ├── requirements.txt            # Danh sách thư viện phụ thuộc
 ├── README.md                   # Tài liệu hướng dẫn sử dụng
@@ -105,7 +108,11 @@ http://localhost:8501
 ---
 
 ## 4. Chạy Kiểm Thử Tự Động (Unit Tests)
-Để chạy toàn bộ test suite gồm 18 ca kiểm thử:
+Để chạy toàn bộ test suite gồm 23 ca kiểm thử (có timeout mặc định trong `pytest.ini`):
+```bash
+pytest -q
+```
+Hoặc chạy bằng `unittest`:
 ```bash
 python -m unittest discover -s tests -p "test_*.py"
 ```
@@ -123,4 +130,4 @@ python -m unittest discover -s tests -p "test_*.py"
 8. **AI Dự báo Hồi quy tuyến tính (Linear Regression)**: Dự báo doanh thu tháng tiếp theo, hiển thị MAE, RMSE, R² và đường khớp đồ thị.
 9. **Hệ gợi ý chiến lược (Rule-based AI)**: Đề xuất sản phẩm ngôi sao, cảnh báo chi phí quảng cáo cao, tối ưu tỷ lệ chuyển đổi.
 10. **Trợ lý Chatbot NLP**: Hỏi đáp tự nhiên về số liệu tài chính trực tiếp từ dashboard hiện hành.
-11. **Cẩm nang Pháp lý & Thuế**: Cung cấp thông tin tham khảo về thuế TNCN và chính sách tiếp thị liên kết.
+11. **Cẩm nang Pháp lý & Thuế**: Mô phỏng tách riêng **Tạm khấu trừ TNCN 5%** và **Tạm khấu trừ GTGT 5%**, tính hoa hồng thực nhận và so sánh Tổng Hoa Hồng (`commission`) với ngưỡng **1.000.000.000 VNĐ/năm** (1 tỷ đồng/năm) theo Luật Thuế TNCN số 109/2025/QH15 (điểm đ khoản 3 Điều 7), Luật TMĐT số 122/2025/QH15, Nghị định 68/2026/NĐ-CP, Nghị định 141/2026/NĐ-CP và Công văn 7403/CT-TMĐT (06/10/2026); có cảnh báo *"Công cụ mô phỏng, không thay thế tư vấn thuế"*.

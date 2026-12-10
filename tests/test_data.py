@@ -4,9 +4,10 @@ Complies with Section 23 of requirements.
 """
 
 import unittest
+from unittest.mock import patch
 import pandas as pd
 from services.data_cleaner import clean_and_normalize
-from services.data_loader import load_affiliate_data
+from services.data_loader import load_affiliate_data, get_month_options_from_data
 
 
 class TestDataProcessing(unittest.TestCase):
@@ -77,11 +78,24 @@ class TestDataProcessing(unittest.TestCase):
         df = clean_and_normalize([record, record, record])
         self.assertEqual(len(df), 1)
 
-    def test_data_loader_local_fallback(self):
+    @patch("services.data_loader.check_api_health", return_value=False)
+    def test_data_loader_local_fallback(self, _mock_health):
         df, meta = load_affiliate_data(platform="All", region="All", month="All")
         self.assertFalse(df.empty)
+        self.assertFalse(meta["api_connected"])
         self.assertGreaterEqual(len(df), 100)
         self.assertIn("revenue", df.columns)
+
+    @patch("services.data_loader.check_api_health", return_value=False)
+    def test_month_options_from_loaded_data(self, _mock_health):
+        df, _ = load_affiliate_data(platform="All", region="All", month="All")
+        options = get_month_options_from_data(df)
+        self.assertEqual(options[0], "Tất cả")
+        self.assertEqual(
+            options[1:],
+            ["2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"],
+        )
+        self.assertEqual(get_month_options_from_data(pd.DataFrame()), ["Tất cả"])
 
 
 if __name__ == "__main__":

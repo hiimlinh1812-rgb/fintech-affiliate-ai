@@ -1,7 +1,8 @@
+# Đặc tả hướng mở rộng, chưa tích hợp vào dashboard/giao diện hiện tại.
 """
 Deep Neural Network (DNN) Architecture Specification & Placeholder
 Complies with Section 15 of requirements and Section 2.3.3 of CNDVTC.docx.
-STATUS: OPTIONAL / FUTURE EXTENSION - ARCHITECTURE DEMO ONLY.
+STATUS: OPTIONAL / FUTURE EXTENSION - ARCHITECTURE DEMO ONLY (chưa tích hợp).
 """
 
 from typing import Dict, Any

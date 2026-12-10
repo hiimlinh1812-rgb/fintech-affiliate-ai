@@ -3,15 +3,15 @@ Fintech Affiliate AI Dashboard - Main Application Entry Point
 Based on Academic Report CNDVTC.docx (Banking Academy of Vietnam)
 """
 
-from datetime import datetime, timedelta
 import streamlit as st
 import pandas as pd
 
 from services.data_loader import (
     load_affiliate_data,
     trigger_simulation_tick,
-    check_api_health
+    get_month_options_from_data,
 )
+from dashboard.styles import inject_custom_styles, render_sidebar_brand
 from dashboard.overview import render_overview_page
 from dashboard.revenue_report import render_revenue_report_page
 from dashboard.ai_forecast_page import render_ai_forecast_page
@@ -25,89 +25,84 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom Styling for modern Fintech aesthetic
-st.markdown(
-    """
-    <style>
-    .main {
-        background-color: #F8FAFC;
-    }
-    div[data-testid="stMetricValue"] {
-        font-size: 1.6rem !important;
-        font-weight: 700;
-        color: #1E3A8A;
-    }
-    div[data-testid="stMetricLabel"] {
-        font-size: 0.85rem !important;
-        color: #64748B;
-        font-weight: 500;
-    }
-    .status-badge-online {
-        background-color: #DEF7EC;
-        color: #03543F;
-        padding: 4px 12px;
-        border-radius: 9999px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        display: inline-block;
-    }
-    .status-badge-offline {
-        background-color: #FEF08A;
-        color: #713F12;
-        padding: 4px 12px;
-        border-radius: 9999px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        display: inline-block;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True
-)
+# Shared Fintech SaaS Styling (Stripe / Linear inspired)
+inject_custom_styles()
+
+NAV_ITEMS = [
+    ("Tổng Quan Hiệu Suất", ":material/bar_chart:"),
+    ("Báo Cáo Doanh Thu", ":material/monitoring:"),
+    ("AI Dự Báo & Tối Ưu", ":material/psychology:"),
+    ("Trợ Lý AI Chatbot", ":material/sms:"),
+    ("Pháp Lý & Thuế", ":material/balance:"),
+]
+
+
+def _set_nav(target: str) -> None:
+    st.session_state["nav_choice"] = target
 
 
 def main():
+    # Nạp dữ liệu gốc trước để sinh danh sách bộ lọc tháng theo dữ liệu thật
+    base_df, meta = load_affiliate_data(platform="Tất cả", region="Tất cả", month="Tất cả")
+    month_options = get_month_options_from_data(base_df)
+
+    if "nav_choice" not in st.session_state:
+        st.session_state["nav_choice"] = NAV_ITEMS[0][0]
+
     # SIDEBAR SETUP
     with st.sidebar:
-        st.title("Fintech Affiliate AI")
-        st.caption("Nền tảng phân tích & tối ưu chiến dịch cá nhân")
+        render_sidebar_brand()
 
         # System connection status
-        api_online = check_api_health()
+        api_online = meta.get("api_connected", False)
         if api_online:
             st.markdown(
-                '<div class="status-badge-online">Mock API Đang Kết Nối (8001)</div>',
+                '<div class="status-badge-online">'
+                '<span class="status-dot-online"></span>'
+                'Mock API Đang Kết Nối (8001)'
+                '</div>',
                 unsafe_allow_html=True
             )
         else:
             st.markdown(
-                '<div class="status-badge-offline">Chế Độ Mô Phỏng Độc Lập</div>',
+                '<div class="status-badge-offline">'
+                '<span class="status-dot-offline"></span>'
+                'Chế Độ Mô Phỏng Độc Lập'
+                '</div>',
                 unsafe_allow_html=True
             )
 
-        st.markdown("<br>", unsafe_allow_html=True)
-
         # Simulation Tick Button
-        if st.button("Làm mới / Mô phỏng cập nhật API", use_container_width=True, help="Mô phỏng thay đổi thị trường ngẫu nhiên 1.01-1.05"):
+        if st.button(
+            "Làm mới / Mô phỏng cập nhật API",
+            key="sidebar_refresh_btn",
+            icon=":material/refresh:",
+            use_container_width=True,
+            help="Mô phỏng thay đổi thị trường ngẫu nhiên 1.01-1.05"
+        ):
             tick_res = trigger_simulation_tick()
             st.success(f"Đã cập nhật: {tick_res.get('message', 'Thành công')}")
             st.rerun()
 
         st.markdown("---")
 
-        # Navigation
+        # Navigation (Modern compact vertical menu matching mockup)
         st.subheader("Điều Hướng")
-        nav_choice = st.radio(
-            "Chọn khu vực làm việc:",
-            options=[
-                "Tổng Quan Hiệu Suất",
-                "Báo Cáo Doanh Thu",
-                "AI Dự Báo & Tối Ưu",
-                "Trợ Lý AI Chatbot",
-                "Pháp Lý & Thuế"
-            ],
-            label_visibility="collapsed"
-        )
+        current_nav = st.session_state["nav_choice"]
+        with st.container(key="sidebar_nav_group", gap=2):
+            for idx, (label, icon) in enumerate(NAV_ITEMS):
+                is_active = current_nav == label
+                btn_key = f"nav_btn_active_{idx}" if is_active else f"nav_btn_{idx}"
+                st.button(
+                    label,
+                    key=btn_key,
+                    icon=icon,
+                    use_container_width=True,
+                    on_click=_set_nav,
+                    args=(label,),
+                )
+
+        nav_choice = st.session_state["nav_choice"]
 
         st.markdown("---")
 
@@ -119,17 +114,6 @@ def main():
             options=["Tất cả", "Shopee", "Lazada", "TikTok Shop"],
             index=0
         )
-
-        now_dt = datetime.now()
-        dynamic_months = ["Tất cả"] + [
-            (now_dt - timedelta(days=i*30)).strftime("%Y-%m")
-            for i in range(6)
-        ]
-        # Deduplicate while preserving order
-        month_options = []
-        for m in dynamic_months:
-            if m not in month_options:
-                month_options.append(m)
 
         month_filter = st.selectbox(
             "Tháng (Month):",
@@ -143,18 +127,22 @@ def main():
             index=0
         )
 
-    # LOAD DATA
+    # FILTER DATA IN MEMORY FROM LOADED DATASET
     filters_dict = {
         "platform": platform_filter,
         "month": month_filter,
         "region": region_filter
     }
 
-    df, meta = load_affiliate_data(
-        platform=platform_filter,
-        region=region_filter,
-        month=month_filter
-    )
+    df = base_df.copy()
+    if not df.empty:
+        if platform_filter not in ["All", "Tất cả"]:
+            df = df[df["platform"].str.lower() == platform_filter.lower()]
+        if region_filter not in ["All", "Tất cả"]:
+            df = df[df["region"].str.lower() == region_filter.lower()]
+        if month_filter not in ["All", "Tất cả"]:
+            df = df[df["month"] == month_filter]
+        df = df.reset_index(drop=True)
 
     # RENDER VIEW ACCORDING TO NAVIGATION
     if nav_choice == "Tổng Quan Hiệu Suất":
