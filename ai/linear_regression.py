@@ -21,9 +21,14 @@ def train_and_forecast_monthly_revenue(month_summary: pd.DataFrame) -> Dict[str,
     Returns forecast value, model metrics (MAE, RMSE, R2), and fitted line points.
     """
     if month_summary is None or len(month_summary) < 3:
+        n_months = 0 if month_summary is None else len(month_summary)
         return {
             "success": False,
-            "message": "Không đủ dữ liệu lịch sử để dự báo. Cần tối thiểu 3 tháng dữ liệu liên tiếp.",
+            "message": (
+                f"Không đủ dữ liệu lịch sử để dự báo. "
+                f"Cần tối thiểu 3 tháng dữ liệu lịch sử để huấn luyện mô hình Hồi quy tuyến tính (hiện có {n_months} tháng). "
+                f"Hãy chuyển sang chế độ Mô phỏng (6 tháng) để xem đầy đủ đồ thị dự báo AI."
+            ),
             "forecast_value": None,
             "next_month": None,
             "mae": None,

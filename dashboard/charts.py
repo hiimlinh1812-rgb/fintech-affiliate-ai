@@ -87,7 +87,7 @@ def create_platform_bar_chart(
     metric_label = {
         "revenue": "Tổng Doanh Thu (GMV)",
         "commission": "Tổng Hoa Hồng",
-        "profit": "Lợi Nhuận Ròng",
+        "profit": "Lợi Nhuận Hoạt Động (Trước Thuế)",
         "ad_cost": "Chi Phí Quảng Cáo"
     }.get(metric, "Giá trị")
 
@@ -398,9 +398,9 @@ def create_combo_revenue_profit_chart(month_df: pd.DataFrame) -> go.Figure:
         go.Bar(
             x=month_df["month"],
             y=month_df["profit"],
-            name="Lợi nhuận ròng",
+            name="Lợi Nhuận Hoạt Động (Trước Thuế)",
             marker=dict(color="#10B981", cornerradius=6, line=dict(width=0)),
-            hovertemplate="Lợi nhuận: %{y:,.0f} ₫<extra></extra>"
+            hovertemplate="Lợi nhuận hoạt động (trước thuế): %{y:,.0f} ₫<extra></extra>"
         )
     )
 

@@ -1,12 +1,30 @@
+# Environment & secrets (NEVER commit real API keys)
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python caches & test caches
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-.env
-venv/
-env/
-.idea/
+.pytest_cache/
+.cache/
+
+# IDE & OS files
 .vscode/
+.idea/
 .DS_Store
+Thumbs.db
+
+# Temporary files, logs & generated exports
+*.log
+*.tmp
+*.bak
 exports/*.xlsx
 exports/*.pdf

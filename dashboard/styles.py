@@ -1,5 +1,6 @@
 """
 Shared Fintech SaaS UI/UX Stylesheet (Stripe / Linear inspired).
+Dark Navy Sidebar (#0F172A -> #1E293B) paired with crisp light main workspace (#F8FAFC).
 Pure presentation layer — does not alter any text, labels, formulas, or logic.
 """
 
@@ -47,7 +48,7 @@ def _build_kpi_icon_css() -> str:
 
 
 def render_sidebar_brand() -> None:
-    """Renders minimalist stacked Fintech logo + exact existing title & subtitle."""
+    """Renders minimalist stacked Fintech logo + exact existing title & subtitle for dark navy sidebar."""
     st.markdown(
         """
         <div class="fintech-brand">
@@ -55,13 +56,13 @@ def render_sidebar_brand() -> None:
                 <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="fintechHexGrad" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#3B82F6"/>
-                            <stop offset="100%" stop-color="#4F46E5"/>
+                            <stop offset="0%" stop-color="#60A5FA"/>
+                            <stop offset="100%" stop-color="#3B82F6"/>
                         </linearGradient>
                     </defs>
                     <path d="M18 2.5L31 10V26L18 33.5L5 26V10L18 2.5Z" stroke="url(#fintechHexGrad)" stroke-width="3.2" stroke-linejoin="round"/>
                     <path d="M12.5 13H22.5M12.5 13V24M12.5 18.5H20" stroke="url(#fintechHexGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="23.5" cy="22.5" r="2.1" fill="#3B82F6"/>
+                    <circle cx="23.5" cy="22.5" r="2.2" fill="#60A5FA"/>
                 </svg>
             </div>
             <div class="fintech-brand-title">Fintech Affiliate AI</div>
@@ -81,7 +82,7 @@ def inject_custom_styles() -> None:
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-        /* === GLOBAL BASE & TYPOGRAPHY === */
+        /* === GLOBAL BASE & LIGHT MAIN WORKSPACE === */
         html, body, [class*="css"], .stApp {{
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             color: #0F172A;
@@ -107,7 +108,8 @@ def inject_custom_styles() -> None:
             max-width: 1400px;
         }}
 
-        h1, h2, h3 {{
+        .main h1, .main h2, .main h3,
+        [data-testid="stMain"] h1, [data-testid="stMain"] h2, [data-testid="stMain"] h3 {{
             color: #0F172A !important;
             letter-spacing: -0.025em;
             font-weight: 700 !important;
@@ -133,31 +135,54 @@ def inject_custom_styles() -> None:
             margin: 1rem 0 !important;
         }}
 
-        /* === SIDEBAR === */
-        [data-testid="stSidebar"] {{
-            background-color: #F4F7FA !important;
-            border-right: 1px solid #E2E8F0 !important;
+        /* =========================================================
+           DARK NAVY FINTECH SIDEBAR (#0F172A -> #1E293B)
+           ========================================================= */
+        section[data-testid="stSidebar"] {{
+            background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%) !important;
+            border-right: 1px solid #1E293B !important;
         }}
 
-        [data-testid="stSidebar"] > div:first-child {{
+        section[data-testid="stSidebar"] > div:first-child {{
             padding-top: 1rem;
         }}
 
-        [data-testid="stSidebar"] h3,
-        [data-testid="stSidebar"] [data-testid="stHeading"] h3 {{
-            font-size: 0.98rem !important;
+        section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button,
+        section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] button {{
+            color: #94A3B8 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button:hover,
+        section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] button:hover {{
+            color: #F8FAFC !important;
+            background-color: rgba(255, 255, 255, 0.08) !important;
+        }}
+
+        section[data-testid="stSidebar"] hr {{
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            margin: 0.9rem 0 !important;
+        }}
+
+        section[data-testid="stSidebar"] h3,
+        section[data-testid="stSidebar"] [data-testid="stHeading"] h3 {{
+            font-size: 0.95rem !important;
             font-weight: 700 !important;
             text-transform: none !important;
             letter-spacing: -0.015em !important;
-            color: #0F172A !important;
+            color: #F8FAFC !important;
             margin-top: 0.15rem !important;
             margin-bottom: 0.45rem !important;
             padding: 0 !important;
         }}
 
-        /* Stacked Brand Header */
+        section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+        section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p,
+        section[data-testid="stSidebar"] .stCaption {{
+            color: #94A3B8 !important;
+        }}
+
+        /* Stacked Brand Header on Dark Navy */
         .fintech-brand {{
-            padding-bottom: 0.65rem;
+            padding-bottom: 0.7rem;
         }}
         .fintech-logo-mark {{
             margin-bottom: 10px;
@@ -166,18 +191,18 @@ def inject_custom_styles() -> None:
         .fintech-brand-title {{
             font-size: 1.28rem;
             font-weight: 700;
-            color: #0F172A;
+            color: #F8FAFC;
             letter-spacing: -0.025em;
             line-height: 1.25;
             margin-bottom: 4px;
         }}
         .fintech-brand-caption {{
             font-size: 0.8rem;
-            color: #64748B;
+            color: #94A3B8;
             line-height: 1.45;
         }}
 
-        /* Status Pill Badges */
+        /* Status Pill Badges (Light main area defaults) */
         .status-badge-online,
         .status-badge-offline {{
             display: inline-flex;
@@ -188,6 +213,7 @@ def inject_custom_styles() -> None:
             font-size: 0.76rem;
             font-weight: 600;
             line-height: 1.2;
+            margin-top: 8px;
             margin-bottom: 8px;
         }}
         .status-badge-online {{
@@ -209,66 +235,76 @@ def inject_custom_styles() -> None:
         }}
         .status-dot-online {{
             background-color: #22C55E;
-            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.22);
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
         }}
         .status-dot-offline {{
             background-color: #CA8A04;
-            box-shadow: 0 0 0 2px rgba(202, 138, 4, 0.22);
+            box-shadow: 0 0 0 2px rgba(202, 138, 4, 0.25);
         }}
 
-        /* Sidebar Refresh Button */
-        .st-key-sidebar_refresh_btn button {{
-            background-color: #FFFFFF !important;
-            color: #0F172A !important;
-            border: 1px solid #CBD5E1 !important;
-            border-radius: 8px !important;
-            font-size: 0.82rem !important;
-            font-weight: 500 !important;
-            padding: 0.48rem 0.75rem !important;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
-            transition: all 0.15s ease !important;
+        /* Status Pill Badges inside Dark Navy Sidebar */
+        section[data-testid="stSidebar"] .status-badge-online {{
+            background-color: rgba(34, 197, 94, 0.15) !important;
+            border: 1px solid rgba(34, 197, 94, 0.35) !important;
+            color: #4ADE80 !important;
         }}
-        .st-key-sidebar_refresh_btn button:hover {{
-            background-color: #F8FAFC !important;
-            border-color: #94A3B8 !important;
-            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.07) !important;
+        section[data-testid="stSidebar"] .status-badge-offline {{
+            background-color: rgba(250, 204, 21, 0.14) !important;
+            border: 1px solid rgba(250, 204, 21, 0.35) !important;
+            color: #FDE047 !important;
+        }}
+        section[data-testid="stSidebar"] .status-dot-offline {{
+            background-color: #EAB308 !important;
         }}
 
-        /* Sidebar Vertical Navigation Menu — tight, left-aligned, exact mockup match */
-        .st-key-sidebar_nav_group,
-        .st-key-sidebar_nav_group > div,
-        .st-key-sidebar_nav_group [data-testid="stVerticalBlock"] {{
-            gap: 2px !important;
+        /* === UNIFIED SIDEBAR VERTICAL MENUS (NGUỒN DỮ LIỆU + ĐIỀU HƯỚNG) === */
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group,
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group > div,
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stVerticalBlock"],
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group,
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group > div,
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stVerticalBlock"] {{
+            gap: 4px !important;
             overflow: visible !important;
         }}
-        .st-key-sidebar_nav_group [data-testid="stElementContainer"],
-        .st-key-sidebar_nav_group [data-testid="stButton"] {{
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stElementContainer"],
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"],
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stElementContainer"],
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stButton"] {{
             margin: 0 !important;
             padding: 0 !important;
             overflow: visible !important;
         }}
-        [data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button,
-        [data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stBaseButton-secondary"] {{
+
+        /* Normal menu item (transparent, left-aligned, borderless) */
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button,
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stBaseButton-secondary"],
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stButton"] button,
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stBaseButton-secondary"] {{
             position: relative !important;
             display: flex !important;
             justify-content: flex-start !important;
             align-items: center !important;
             width: 100% !important;
-            min-height: 38px !important;
-            height: 38px !important;
-            padding: 0 12px !important;
+            min-height: 40px !important;
+            height: auto !important;
+            padding: 9px 12px 9px 14px !important;
             text-align: left !important;
             background-color: transparent !important;
-            color: #334155 !important;
+            color: #CBD5E1 !important;
             border: none !important;
             border-radius: 8px !important;
-            font-size: 0.87rem !important;
+            font-size: 0.85rem !important;
             font-weight: 500 !important;
             box-shadow: none !important;
             transition: background-color 0.14s ease, color 0.14s ease !important;
         }}
-        [data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button > div,
-        [data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button > div > div {{
+
+        /* Force inner wrappers left-aligned with clean 10px gap */
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button > div,
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button > div > div,
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stButton"] button > div,
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stButton"] button > div > div {{
             display: flex !important;
             justify-content: flex-start !important;
             align-items: center !important;
@@ -277,52 +313,203 @@ def inject_custom_styles() -> None:
             margin: 0 !important;
             text-align: left !important;
         }}
-        [data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button p {{
+
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button p,
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stButton"] button p {{
             text-align: left !important;
             margin: 0 !important;
-            font-size: 0.87rem !important;
+            font-size: 0.85rem !important;
             font-weight: inherit !important;
             color: inherit !important;
+            line-height: 1.3 !important;
         }}
-        [data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button [data-testid="stIconMaterial"] {{
-            color: #475569 !important;
+
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button [data-testid="stIconMaterial"],
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stButton"] button [data-testid="stIconMaterial"] {{
+            color: #94A3B8 !important;
             font-size: 1.15rem !important;
+            flex-shrink: 0 !important;
         }}
-        [data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button:hover {{
-            background-color: rgba(15, 23, 42, 0.05) !important;
-            color: #0F172A !important;
+
+        /* Hover state */
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button:hover,
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stButton"] button:hover {{
+            background-color: rgba(255, 255, 255, 0.08) !important;
+            color: #FFFFFF !important;
             border: none !important;
         }}
-        [data-testid="stSidebar"] [class*="st-key-nav_btn_active_"] [data-testid="stButton"] button,
-        [data-testid="stSidebar"] [class*="st-key-nav_btn_active_"] [data-testid="stButton"] button:hover {{
-            background-color: #EBF3FF !important;
-            color: #1E3A8A !important;
+        section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button:hover [data-testid="stIconMaterial"],
+        section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stButton"] button:hover [data-testid="stIconMaterial"] {{
+            color: #FFFFFF !important;
+        }}
+
+        /* Active state (Identical bold highlight + bright left vertical bar for BOTH menus) */
+        section[data-testid="stSidebar"] [class*="st-key-nav_btn_active_"] [data-testid="stButton"] button,
+        section[data-testid="stSidebar"] [class*="st-key-nav_btn_active_"] [data-testid="stButton"] button:hover,
+        section[data-testid="stSidebar"] [class*="st-key-src_btn_active_"] [data-testid="stButton"] button,
+        section[data-testid="stSidebar"] [class*="st-key-src_btn_active_"] [data-testid="stButton"] button:hover {{
+            background-color: rgba(59, 130, 246, 0.18) !important;
+            color: #FFFFFF !important;
             font-weight: 600 !important;
             border: none !important;
+            border-radius: 8px !important;
             box-shadow: none !important;
         }}
-        [data-testid="stSidebar"] [class*="st-key-nav_btn_active_"] [data-testid="stButton"] button::before {{
+        section[data-testid="stSidebar"] [class*="st-key-nav_btn_active_"] [data-testid="stButton"] button::before,
+        section[data-testid="stSidebar"] [class*="st-key-src_btn_active_"] [data-testid="stButton"] button::before {{
             content: "" !important;
             position: absolute !important;
-            left: -12px !important;
+            left: 0px !important;
             top: 50% !important;
             transform: translateY(-50%) !important;
             width: 4px !important;
-            height: 26px !important;
+            height: 24px !important;
             border-radius: 999px !important;
-            background-color: #2563EB !important;
+            background-color: #3B82F6 !important;
         }}
-        [data-testid="stSidebar"] [class*="st-key-nav_btn_active_"] [data-testid="stButton"] button p {{
-            color: #1E3A8A !important;
+        section[data-testid="stSidebar"] [class*="st-key-nav_btn_active_"] [data-testid="stButton"] button p,
+        section[data-testid="stSidebar"] [class*="st-key-src_btn_active_"] [data-testid="stButton"] button p {{
+            color: #FFFFFF !important;
             font-weight: 600 !important;
         }}
-        [data-testid="stSidebar"] [class*="st-key-nav_btn_active_"] [data-testid="stButton"] button [data-testid="stIconMaterial"] {{
-            color: #1D4ED8 !important;
+        section[data-testid="stSidebar"] [class*="st-key-nav_btn_active_"] [data-testid="stButton"] button [data-testid="stIconMaterial"],
+        section[data-testid="stSidebar"] [class*="st-key-src_btn_active_"] [data-testid="stButton"] button [data-testid="stIconMaterial"] {{
+            color: #60A5FA !important;
         }}
 
-        /* === SELECTBOX, INPUTS & BUTTONS (GLOBAL) === */
-        [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
-        [data-testid="stTextInput"] input {{
+        /* Sidebar Refresh / Sync Button on Dark Navy */
+        section[data-testid="stSidebar"] .st-key-sidebar_refresh_btn button {{
+            background-color: #1E293B !important;
+            color: #F1F5F9 !important;
+            border: 1px solid #334155 !important;
+            border-radius: 8px !important;
+            font-size: 0.82rem !important;
+            font-weight: 500 !important;
+            padding: 0.5rem 0.75rem !important;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+            transition: all 0.15s ease !important;
+        }}
+        section[data-testid="stSidebar"] .st-key-sidebar_refresh_btn button p,
+        section[data-testid="stSidebar"] .st-key-sidebar_refresh_btn button [data-testid="stIconMaterial"] {{
+            color: #F1F5F9 !important;
+        }}
+        section[data-testid="stSidebar"] .st-key-sidebar_refresh_btn button:hover {{
+            background-color: #334155 !important;
+            border-color: #475569 !important;
+            color: #FFFFFF !important;
+        }}
+
+        /* Sidebar Selectbox, Uploader, Number Input & Summary Box on Dark Navy */
+        section[data-testid="stSidebar"] [data-testid="stSelectbox"] label p,
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] label p,
+        section[data-testid="stSidebar"] [data-testid="stNumberInput"] label p {{
+            color: #CBD5E1 !important;
+            font-size: 0.82rem !important;
+            font-weight: 500 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg {{
+            color: #94A3B8 !important;
+            stroke: #94A3B8 !important;
+        }}
+
+        section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div {{
+            background-color: #1E293B !important;
+            border: 1px solid #334155 !important;
+            border-radius: 8px !important;
+            color: #F8FAFC !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div:hover {{
+            border-color: #475569 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {{
+            border-color: #3B82F6 !important;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25) !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] span,
+        section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] input,
+        section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] div {{
+            color: #F8FAFC !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] svg {{
+            fill: #CBD5E1 !important;
+            color: #CBD5E1 !important;
+        }}
+
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] section {{
+            background-color: #1E293B !important;
+            border: 1px dashed #475569 !important;
+            border-radius: 10px !important;
+            padding: 10px !important;
+            color: #E2E8F0 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] section span,
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] section small,
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] section div {{
+            color: #CBD5E1 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] section button {{
+            background-color: #334155 !important;
+            color: #F8FAFC !important;
+            border: 1px solid #475569 !important;
+            border-radius: 6px !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] section button:hover {{
+            background-color: #475569 !important;
+            color: #FFFFFF !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderFile"] {{
+            color: #F8FAFC !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderFileName"],
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderFile"] small {{
+            color: #E2E8F0 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDeleteBtn"] button {{
+            color: #CBD5E1 !important;
+        }}
+
+        section[data-testid="stSidebar"] [data-testid="stNumberInput"] > div > div {{
+            background-color: #1E293B !important;
+            border: 1px solid #334155 !important;
+            border-radius: 8px !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stNumberInput"] input {{
+            background-color: #1E293B !important;
+            color: #F8FAFC !important;
+            border: none !important;
+            font-variant-numeric: tabular-nums !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stNumberInput"] button {{
+            background-color: #1E293B !important;
+            color: #CBD5E1 !important;
+            border-color: #334155 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stNumberInput"] button:hover {{
+            background-color: #334155 !important;
+            color: #FFFFFF !important;
+        }}
+
+        .sidebar-source-summary {{
+            background-color: rgba(30, 41, 59, 0.85);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-top: 8px;
+            margin-bottom: 6px;
+            font-size: 0.78rem;
+            color: #CBD5E1;
+            line-height: 1.55;
+            font-variant-numeric: tabular-nums;
+        }}
+        .sidebar-source-summary strong {{
+            color: #F8FAFC;
+        }}
+
+        /* =========================================================
+           MAIN CONTENT AREA CONTROLS (LIGHT THEME #F8FAFC / #FFFFFF)
+           ========================================================= */
+        [data-testid="stMain"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+        [data-testid="stMain"] [data-testid="stTextInput"] input {{
             background-color: #FFFFFF !important;
             border: 1px solid #CBD5E1 !important;
             border-radius: 8px !important;
@@ -330,25 +517,25 @@ def inject_custom_styles() -> None:
             font-size: 0.88rem !important;
             transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
         }}
-        [data-testid="stSelectbox"] div[data-baseweb="select"] > div:hover,
-        [data-testid="stTextInput"] input:hover {{
+        [data-testid="stMain"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div:hover,
+        [data-testid="stMain"] [data-testid="stTextInput"] input:hover {{
             border-color: #94A3B8 !important;
         }}
-        [data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within,
-        [data-testid="stTextInput"] input:focus {{
+        [data-testid="stMain"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within,
+        [data-testid="stMain"] [data-testid="stTextInput"] input:focus {{
             border-color: #2563EB !important;
             box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12) !important;
         }}
-        [data-testid="stSelectbox"] label p,
-        [data-testid="stTextInput"] label p {{
+        [data-testid="stMain"] [data-testid="stSelectbox"] label p,
+        [data-testid="stMain"] [data-testid="stTextInput"] label p {{
             font-size: 0.82rem !important;
             font-weight: 500 !important;
             color: #475569 !important;
         }}
 
-        /* General Secondary & Download Buttons */
+        /* General Secondary & Download Buttons in Main Area */
         [data-testid="stDownloadButton"] button,
-        .main button[kind="secondary"] {{
+        [data-testid="stMain"] button[kind="secondary"] {{
             background-color: #FFFFFF !important;
             color: #0F172A !important;
             border: 1px solid #CBD5E1 !important;
@@ -358,7 +545,7 @@ def inject_custom_styles() -> None:
             transition: all 0.15s ease !important;
         }}
         [data-testid="stDownloadButton"] button:hover,
-        .main button[kind="secondary"]:hover {{
+        [data-testid="stMain"] button[kind="secondary"]:hover {{
             background-color: #F8FAFC !important;
             border-color: #2563EB !important;
             color: #2563EB !important;
@@ -400,16 +587,16 @@ def inject_custom_styles() -> None:
             border-color: #CBD5E1;
         }}
 
-        div[data-testid="stMetricLabel"] {{
-            font-size: 0.84rem !important;
+        div[data-testid="stMetricLabel"],
+        div[data-testid="stMetricLabel"] *,
+        div[data-testid="stMetricLabel"] p {{
+            font-size: 0.82rem !important;
             color: #475569 !important;
             font-weight: 500 !important;
             line-height: 1.35 !important;
-        }}
-        div[data-testid="stMetricLabel"] p {{
-            font-size: 0.84rem !important;
-            color: #475569 !important;
-            font-weight: 500 !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
+            white-space: normal !important;
         }}
 
         div[data-testid="stMetricValue"],
@@ -478,7 +665,6 @@ def inject_custom_styles() -> None:
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
         }}
 
-        /* Remove double inner border if Streamlit adds one inside keyed bordered container */
         [class*="st-key-chart_card_"] > div,
         [class*="st-key-card_"] > div {{
             border: none !important;
@@ -541,6 +727,34 @@ def inject_custom_styles() -> None:
         [data-testid="stAlert"] {{
             border-radius: 10px !important;
             border-width: 1px !important;
+        }}
+
+        /* Subtle Transparency Badge under AI Chatbot Replies */
+        .chat-meta-badge {{
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background-color: #F1F5F9;
+            border: 1px solid #E2E8F0;
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 500;
+            line-height: 1.35;
+            font-variant-numeric: tabular-nums;
+        }}
+        .chat-meta-badge.engine-gemini {{
+            background-color: #EFF6FF;
+            border-color: #BFDBFE;
+            color: #1D4ED8;
+        }}
+        .chat-meta-badge.engine-fallback {{
+            background-color: #FEFCE8;
+            border-color: #FEF08A;
+            color: #854D0E;
         }}
         </style>
         """,

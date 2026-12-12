@@ -12,10 +12,12 @@ from typing import Dict, List, Any, Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from api.live_api import router as live_router
+
 app = FastAPI(
-    title="Fintech Affiliate Mock API",
-    description="Mock API Server simulating e-commerce affiliate data for academic demo.",
-    version="1.0.0"
+    title="Fintech Affiliate Mock & Live API",
+    description="Hybrid API Server providing simulated e-commerce data and live AccessTrade integration.",
+    version="1.1.0"
 )
 
 # Enable CORS for local cross-origin calls
@@ -26,6 +28,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Attach AccessTrade Live API routes (/api/live/accesstrade/*)
+app.include_router(live_router)
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "sample")
 

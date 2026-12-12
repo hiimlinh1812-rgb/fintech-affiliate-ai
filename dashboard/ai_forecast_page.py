@@ -34,7 +34,11 @@ def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
     forecast_result = train_and_forecast_monthly_revenue(month_summary)
 
     if not forecast_result["success"]:
-        st.warning(forecast_result["message"])
+        n_months = len(month_summary)
+        st.info(
+            f"Cần tối thiểu 3 tháng dữ liệu lịch sử để huấn luyện mô hình Hồi quy tuyến tính "
+            f"(hiện có {n_months} tháng). Hãy chuyển sang chế độ Mô phỏng (6 tháng) để xem đầy đủ đồ thị dự báo AI."
+        )
     else:
         # Display forecast KPI highlights
         next_month = forecast_result["next_month"]

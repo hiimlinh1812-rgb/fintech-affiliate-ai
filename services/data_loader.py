@@ -191,3 +191,64 @@ def get_month_options_from_data(df: pd.DataFrame) -> List[str]:
     max_month = valid_months.max()
     month_range = pd.period_range(start=min_month, end=max_month, freq="M").strftime("%Y-%m").tolist()
     return ["Tất cả"] + month_range
+
+
+def fetch_accesstrade_live_data(days: int = 90) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+    """
+    Loads real AccessTrade campaigns and transactions via FastAPI live router
+    (/api/live/accesstrade/transactions) when local FastAPI server is running,
+    or falls back directly to AccessTradeConnector so Streamlit works standalone.
+    """
+    from services.connectors.accesstrade_connector import (
+        AccessTradeConnector,
+        transactions_to_dataframe,
+    )
+
+    via_fastapi = False
+    payload: Optional[Dict[str, Any]] = None
+
+    if check_api_health():
+        try:
+            r = requests.get(
+                f"{API_BASE_URL}/api/live/accesstrade/transactions",
+                params={"days": days},
+                timeout=15.0,
+            )
+            if r.status_code == 200:
+                payload = r.json()
+                via_fastapi = True
+        except Exception as exc:
+            logger.debug(f"FastAPI live AccessTrade proxy failed, falling back to direct connector: {exc}")
+
+    if payload is None:
+        connector = AccessTradeConnector()
+        status = connector.get_live_status(days=days)
+        payload = {
+            "connected": status["connected"],
+            "http_status": status["http_status"],
+            "response_time_ms": status["response_time_ms"],
+            "count": status["transactions_count"],
+            "campaigns_count": status["campaigns_count"],
+            "from_cache": status["from_cache"],
+            "message": status["message"],
+            "checked_at": status["checked_at"],
+            "data": status["transactions"],
+            "campaigns": status["campaigns"],
+        }
+
+    records = payload.get("data", [])
+    df = transactions_to_dataframe(records)
+
+    meta = {
+        "connected": bool(payload.get("connected", False)),
+        "via_fastapi": via_fastapi,
+        "http_status": payload.get("http_status"),
+        "response_time_ms": payload.get("response_time_ms", 0.0),
+        "campaigns_count": int(payload.get("campaigns_count", len(payload.get("campaigns", [])))),
+        "transactions_count": int(payload.get("count", len(records))),
+        "from_cache": bool(payload.get("from_cache", False)),
+        "message": payload.get("message", ""),
+        "checked_at": payload.get("checked_at", datetime.now().isoformat()),
+        "campaigns": payload.get("campaigns", []),
+    }
+    return df, meta

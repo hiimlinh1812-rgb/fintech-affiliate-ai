@@ -23,7 +23,7 @@ from dashboard.charts import (
 def render_revenue_report_page(df: pd.DataFrame, filters: dict):
     """Renders dedicated Revenue Report page with Excel and PDF download triggers."""
     st.markdown("## Báo Cáo Doanh Thu & Hiệu Quả Đa Kênh")
-    st.caption("Báo cáo định kỳ phân bổ doanh số, hoa hồng và lợi nhuận ròng cá nhân")
+    st.caption("Báo cáo định kỳ phân bổ doanh số, hoa hồng và lợi nhuận hoạt động (trước thuế) cá nhân")
 
     if df.empty:
         st.warning("Không có dữ liệu để lập báo cáo với bộ lọc hiện tại.")
@@ -66,12 +66,12 @@ def render_revenue_report_page(df: pd.DataFrame, filters: dict):
         month_display["Doanh Thu (GMV)"] = month_display["revenue"].apply(format_currency_vnd)
         month_display["Hoa Hồng"] = month_display["commission"].apply(format_currency_vnd)
         month_display["Chi Phí Ads"] = month_display["ad_cost"].apply(format_currency_vnd)
-        month_display["Lợi Nhuận Ròng"] = month_display["profit"].apply(format_currency_vnd)
+        month_display["Lợi Nhuận Hoạt Động (Trước Thuế)"] = month_display["profit"].apply(format_currency_vnd)
         month_display["ROI"] = month_display["roi"].apply(lambda x: f"{x:.2f}x")
         month_display["Tăng Trưởng Doanh Thu"] = month_display["revenue_growth_%"].apply(lambda x: f"{x:+.1f}%")
 
         st.dataframe(
-            month_display[["month", "Doanh Thu (GMV)", "Hoa Hồng", "Chi Phí Ads", "Lợi Nhuận Ròng", "ROI", "Tăng Trưởng Doanh Thu"]].rename(
+            month_display[["month", "Doanh Thu (GMV)", "Hoa Hồng", "Chi Phí Ads", "Lợi Nhuận Hoạt Động (Trước Thuế)", "ROI", "Tăng Trưởng Doanh Thu"]].rename(
                 columns={"month": "Tháng"}
             ),
             use_container_width=True,
@@ -87,12 +87,15 @@ def render_revenue_report_page(df: pd.DataFrame, filters: dict):
         plat_display["Doanh Thu (GMV)"] = plat_display["revenue"].apply(format_currency_vnd)
         plat_display["Hoa Hồng Nhận"] = plat_display["commission"].apply(format_currency_vnd)
         plat_display["Chi Phí Ads"] = plat_display["ad_cost"].apply(format_currency_vnd)
-        plat_display["Lợi Nhuận Ròng"] = plat_display["profit"].apply(format_currency_vnd)
+        plat_display["Lợi Nhuận Hoạt Động (Trước Thuế)"] = plat_display["profit"].apply(format_currency_vnd)
         plat_display["ROI"] = plat_display["roi"].apply(lambda x: f"{x:.2f}x")
-        plat_display["CR (%)"] = plat_display["cr"].apply(lambda x: f"{x:.2f}%")
+        plat_display["CR (%)"] = plat_display.apply(
+            lambda r: f"{r['cr']:.2f}%" if r.get("clicks", 0) > 0 else "N/A",
+            axis=1,
+        )
 
         st.dataframe(
-            plat_display[["platform", "Doanh Thu (GMV)", "Hoa Hồng Nhận", "Chi Phí Ads", "Lợi Nhuận Ròng", "ROI", "CR (%)"]].rename(
+            plat_display[["platform", "Doanh Thu (GMV)", "Hoa Hồng Nhận", "Chi Phí Ads", "Lợi Nhuận Hoạt Động (Trước Thuế)", "ROI", "CR (%)"]].rename(
                 columns={"platform": "Nền Tảng"}
             ),
             use_container_width=True,
@@ -118,11 +121,11 @@ def render_revenue_report_page(df: pd.DataFrame, filters: dict):
                 text=[format_currency_vnd(v) for v in platform_summary["profit"]],
                 textposition="auto",
                 marker=dict(color=colors),
-                hovertemplate="<b>%{x}</b><br>Lợi nhuận ròng: %{y:,.0f} ₫<extra></extra>"
+                hovertemplate="<b>%{x}</b><br>Lợi nhuận hoạt động (trước thuế): %{y:,.0f} ₫<extra></extra>"
             )
         )
         fig_profit_bar.update_layout(
-            title="So Sánh Lợi Nhuận Ròng Giữa Các Sàn",
+            title="So Sánh Lợi Nhuận Hoạt Động (Trước Thuế) Giữa Các Sàn",
             xaxis_title="Nền tảng",
             yaxis_title="Lợi nhuận (VND)",
             template="plotly_white",

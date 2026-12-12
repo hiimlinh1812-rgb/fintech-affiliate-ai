@@ -75,7 +75,7 @@ def export_to_excel(df: pd.DataFrame, platform_summary: pd.DataFrame, month_summ
     ws_meta["C12"] = f"{int(total_comm):,} VND"
     ws_meta["B13"] = "Tổng Chi Phí Quảng Cáo:"
     ws_meta["C13"] = f"{int(total_ads):,} VND"
-    ws_meta["B14"] = "Tổng Lợi Nhuận Ròng:"
+    ws_meta["B14"] = "Lợi Nhuận Hoạt Động (Trước Thuế):"
     ws_meta["C14"] = f"{int(total_profit):,} VND"
     ws_meta["B15"] = "Hệ Số ROI Trung Bình:"
     ws_meta["C15"] = f"{avg_roi:.2f}x"
@@ -215,7 +215,7 @@ def export_to_pdf(df: pd.DataFrame, platform_summary: pd.DataFrame, filters: Dic
         ["Tổng Doanh Thu (GMV)", f"{int(total_rev):,} VND", "Doanh thu bán hàng"],
         ["Tổng Hoa Hồng", f"{int(total_comm):,} VND", "Thu nhập sàn chi trả"],
         ["Tổng Chi Phí Quảng Cáo", f"{int(total_ads):,} VND", "Chi phí chiến dịch"],
-        ["Tổng Lợi Nhuận Ròng", f"{int(total_profit):,} VND", "Hoa hồng - Chi phí"],
+        ["Lợi Nhuận Hoạt Động (Trước Thuế)", f"{int(total_profit):,} VND", "Hoa hồng - Chi phí Ads"],
         ["ROI Trung Bình", f"{avg_roi:.2f}x", "Tỷ suất sinh lời"],
         ["Tỷ Lệ Chuyển Đổi (CR)", f"{cr:.2f}%", "Đơn hàng / Lượt nhấp"],
         ["Tổng Số Đơn Hàng", f"{int(total_orders):,}", "Đơn hàng thành công"]
