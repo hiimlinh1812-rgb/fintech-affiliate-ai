@@ -39,7 +39,7 @@ def _build_kpi_icon_css() -> str:
                 background-position: right 16px top 16px;
                 background-size: 17px 17px;
             }}
-            .st-key-{key} div[data-testid="stMetricLabel"] {{
+            .st-key-{key} [data-testid="stMetricLabel"] {{
                 padding-right: 26px;
             }}
             """
@@ -100,6 +100,15 @@ def inject_custom_styles() -> None:
             backdrop-filter: blur(8px);
         }}
 
+        /* Hide redundant Streamlit chrome (Deploy button, MainMenu, Footer) */
+        [data-testid="stAppDeployButton"],
+        .stAppDeployButton,
+        #MainMenu,
+        footer {{
+            display: none !important;
+            visibility: hidden !important;
+        }}
+
         /* Compact balanced top spacing in main content area */
         .main .block-container,
         [data-testid="stMainBlockContainer"] {{
@@ -144,7 +153,18 @@ def inject_custom_styles() -> None:
         }}
 
         section[data-testid="stSidebar"] > div:first-child {{
-            padding-top: 1rem;
+            padding-top: 0 !important;
+        }}
+
+        section[data-testid="stSidebar"] div[data-testid="stSidebarHeader"] {{
+            height: auto !important;
+            min-height: 0 !important;
+            padding: 0.55rem 1rem 0 1rem !important;
+            margin-bottom: 0 !important;
+        }}
+
+        section[data-testid="stSidebar"] div[data-testid="stSidebarUserContent"] {{
+            padding-top: 0.25rem !important;
         }}
 
         section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button,
@@ -286,21 +306,21 @@ def inject_custom_styles() -> None:
             justify-content: flex-start !important;
             align-items: center !important;
             width: 100% !important;
-            min-height: 40px !important;
+            min-height: 38px !important;
             height: auto !important;
-            padding: 9px 12px 9px 14px !important;
+            padding: 8px 10px 8px 13px !important;
             text-align: left !important;
             background-color: transparent !important;
             color: #CBD5E1 !important;
             border: none !important;
             border-radius: 8px !important;
-            font-size: 0.85rem !important;
+            font-size: 0.83rem !important;
             font-weight: 500 !important;
             box-shadow: none !important;
             transition: background-color 0.14s ease, color 0.14s ease !important;
         }}
 
-        /* Force inner wrappers left-aligned with clean 10px gap */
+        /* Force inner wrappers left-aligned with clean 8px gap & single-line text */
         section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button > div,
         section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button > div > div,
         section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stButton"] button > div,
@@ -309,7 +329,7 @@ def inject_custom_styles() -> None:
             justify-content: flex-start !important;
             align-items: center !important;
             width: 100% !important;
-            gap: 10px !important;
+            gap: 8px !important;
             margin: 0 !important;
             text-align: left !important;
         }}
@@ -318,10 +338,11 @@ def inject_custom_styles() -> None:
         section[data-testid="stSidebar"] .st-key-sidebar_source_group [data-testid="stButton"] button p {{
             text-align: left !important;
             margin: 0 !important;
-            font-size: 0.85rem !important;
+            font-size: 0.825rem !important;
             font-weight: inherit !important;
             color: inherit !important;
             line-height: 1.3 !important;
+            white-space: nowrap !important;
         }}
 
         section[data-testid="stSidebar"] .st-key-sidebar_nav_group [data-testid="stButton"] button [data-testid="stIconMaterial"],
@@ -563,7 +584,7 @@ def inject_custom_styles() -> None:
             border: 1px solid #E2E8F0;
             border-radius: 12px;
             padding: 16px 14px;
-            min-height: 118px;
+            min-height: 126px;
             height: 100%;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             display: flex;
@@ -587,16 +608,47 @@ def inject_custom_styles() -> None:
             border-color: #CBD5E1;
         }}
 
-        div[data-testid="stMetricLabel"],
-        div[data-testid="stMetricLabel"] *,
-        div[data-testid="stMetricLabel"] p {{
-            font-size: 0.82rem !important;
+        /* Prevent truncation on KPI card labels (<label data-testid="stMetricLabel">) in Streamlit 1.66 */
+        [data-testid="stMetricLabel"] {{
+            min-height: 0 !important;
+            height: auto !important;
+            overflow: visible !important;
+            align-items: flex-start !important;
+            flex-wrap: nowrap !important;
+        }}
+        [data-testid="stMetricLabel"],
+        [data-testid="stMetricLabel"] > div,
+        [data-testid="stMetricLabel"] [data-testid="stMarkdownContainer"],
+        [data-testid="stMetricLabel"] [data-testid="stMarkdownContainer"] p,
+        [data-testid="stMetricLabel"] p {{
+            font-size: 0.78rem !important;
             color: #475569 !important;
             font-weight: 500 !important;
             line-height: 1.35 !important;
             overflow: visible !important;
-            text-overflow: clip !important;
+            text-overflow: unset !important;
             white-space: normal !important;
+            word-break: break-word !important;
+            max-width: none !important;
+        }}
+
+        /* Override Streamlit default red accents on Radio & Toggle to Fintech Blue (#2563EB) */
+        [data-testid="stMain"] [data-testid="stRadio"] input:checked + div,
+        [data-testid="stMain"] [data-baseweb="checkbox"] input:checked + div {{
+            background-color: #2563EB !important;
+            border-color: #2563EB !important;
+        }}
+        [data-testid="stMain"] [data-testid="stTabs"] [data-baseweb="tab-highlight"] {{
+            background-color: #2563EB !important;
+        }}
+
+        /* Equal-height quick-prompt buttons on Chatbot page */
+        [class*="st-key-btn_q_"],
+        [class*="st-key-btn_q_"] > div,
+        [class*="st-key-btn_q_"] [data-testid="stButton"],
+        [class*="st-key-btn_q_"] [data-testid="stButton"] button {{
+            height: 100% !important;
+            min-height: 44px !important;
         }}
 
         div[data-testid="stMetricValue"],
@@ -755,6 +807,428 @@ def inject_custom_styles() -> None:
             background-color: #FEFCE8;
             border-color: #FEF08A;
             color: #854D0E;
+        }}
+
+        /* =========================================================
+           LEGAL & TAX PAGE (FINTECH SAAS CARDS, PROGRESS BAR, TABS)
+           ========================================================= */
+        .tax-context-bar {{
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: -4px;
+            margin-bottom: 18px;
+        }}
+        .tax-chip {{
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            color: #475569;
+            font-size: 0.78rem;
+            font-weight: 500;
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+        }}
+        .tax-chip strong {{
+            color: #0F172A;
+            font-weight: 600;
+        }}
+        .tax-chip-dot {{
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #3B82F6;
+            flex-shrink: 0;
+        }}
+
+        /* 1x4 Tax KPI Grid (equal height, color hierarchy, zero truncation) */
+        .tax-kpi-grid {{
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }}
+        @media (max-width: 1100px) {{
+            .tax-kpi-grid {{
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }}
+        }}
+        .tax-kpi-card {{
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 16px 18px;
+            min-height: 122px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }}
+        .tax-kpi-card:hover {{
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+            border-color: #CBD5E1;
+        }}
+        .tax-kpi-card.is-net {{
+            background-color: #F0FDF4;
+            border: 1px solid #BBF7D0;
+            border-left: 4px solid #10B981;
+        }}
+        .tax-kpi-label {{
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #475569;
+            line-height: 1.35;
+        }}
+        .tax-kpi-value {{
+            font-size: clamp(0.96rem, 1.22vw, 1.26rem);
+            font-weight: 700;
+            color: #0F172A;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.025em;
+            line-height: 1.3;
+            margin: 6px 0 8px 0;
+            word-break: keep-all;
+        }}
+        .tax-kpi-value.is-deduct {{
+            color: #B45309;
+        }}
+        .tax-kpi-value.is-net {{
+            color: #047857;
+        }}
+        .tax-kpi-sub {{
+            font-size: 0.74rem;
+            color: #64748B;
+            font-weight: 500;
+            line-height: 1.25;
+        }}
+        .tax-kpi-sub.is-deduct {{
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background-color: #FEF3C7;
+            color: #B45309;
+            font-weight: 600;
+        }}
+        .tax-kpi-sub.is-net-pill {{
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background-color: #DCFCE7;
+            color: #15803D;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }}
+
+        /* Annual Threshold Card + Horizontal Progress Bar */
+        .tax-threshold-card {{
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-left: 4px solid #10B981;
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }}
+        .tax-threshold-card.is-exceeded {{
+            border-left-color: #F59E0B;
+        }}
+        .tax-threshold-head {{
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }}
+        .tax-threshold-title {{
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #0F172A;
+            letter-spacing: -0.015em;
+        }}
+        .tax-status-pill {{
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }}
+        .tax-status-pill.is-exceeded {{
+            background-color: #FEF3C7;
+            color: #B45309;
+            border: 1px solid #FDE68A;
+        }}
+        .tax-status-pill.is-safe {{
+            background-color: #DCFCE7;
+            color: #15803D;
+            border: 1px solid #BBF7D0;
+        }}
+        .tax-progress-row {{
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 7px;
+            font-size: 0.8rem;
+            font-variant-numeric: tabular-nums;
+        }}
+        .tax-progress-scale {{
+            color: #64748B;
+            font-weight: 500;
+        }}
+        .tax-progress-pct {{
+            font-weight: 700;
+            color: #0F172A;
+        }}
+        .tax-progress-pct.is-exceeded {{
+            color: #B45309;
+        }}
+        .tax-progress-pct.is-safe {{
+            color: #047857;
+        }}
+        .tax-progress-track {{
+            width: 100%;
+            height: 10px;
+            background-color: #F1F5F9;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }}
+        .tax-progress-fill {{
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }}
+        .tax-progress-fill.is-exceeded {{
+            background: linear-gradient(90deg, #F59E0B 0%, #D97706 100%);
+        }}
+        .tax-progress-fill.is-safe {{
+            background: linear-gradient(90deg, #10B981 0%, #059669 100%);
+        }}
+        .tax-threshold-body {{
+            font-size: 0.86rem;
+            color: #334155;
+            line-height: 1.55;
+        }}
+        .tax-threshold-meta {{
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #F1F5F9;
+            font-size: 0.8rem;
+            color: #475569;
+            line-height: 1.5;
+            font-variant-numeric: tabular-nums;
+        }}
+        .tax-annualized-note {{
+            display: inline-flex;
+            align-items: flex-start;
+            gap: 7px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            color: #475569;
+            font-size: 0.79rem;
+            margin-top: 4px;
+        }}
+        .tax-annualized-note.is-early {{
+            background-color: #EFF6FF;
+            border-color: #BFDBFE;
+            color: #1E40AF;
+        }}
+
+        /* Streamlit Tabs styling (Fintech SaaS clean underline) */
+        [data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] {{
+            gap: 6px;
+            border-bottom: 1px solid #E2E8F0;
+            margin-bottom: 14px;
+        }}
+        [data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] {{
+            font-size: 0.88rem !important;
+            font-weight: 600 !important;
+            color: #64748B !important;
+            padding: 8px 14px !important;
+            border-radius: 8px 8px 0 0 !important;
+        }}
+        [data-testid="stMain"] [data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{
+            color: #1D4ED8 !important;
+            background-color: rgba(37, 99, 235, 0.06) !important;
+        }}
+
+        /* Equal-height 3-column Info Cards inside Tabs */
+        .tax-card-grid-3 {{
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            align-items: stretch;
+        }}
+        @media (max-width: 1024px) {{
+            .tax-card-grid-3 {{
+                grid-template-columns: 1fr;
+            }}
+        }}
+        .tax-info-card {{
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 18px 20px;
+            height: 100%;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }}
+        .tax-info-card.brand-shopee {{
+            border-top: 3px solid #F95022;
+        }}
+        .tax-info-card.brand-tiktok {{
+            border-top: 3px solid #0E7490;
+        }}
+        .tax-info-card.brand-lazada {{
+            border-top: 3px solid #10327A;
+        }}
+        .tax-card-tag {{
+            display: inline-block;
+            width: fit-content;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background-color: #F1F5F9;
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }}
+        .tax-card-heading {{
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #0F172A;
+            line-height: 1.35;
+            margin: 0;
+        }}
+        .tax-card-list {{
+            margin: 0;
+            padding-left: 18px;
+            color: #334155;
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }}
+        .tax-card-list li {{
+            margin-bottom: 6px;
+        }}
+        .tax-card-list li:last-child {{
+            margin-bottom: 0;
+        }}
+
+        /* Tab 2: Calendar Milestones & Numbered Cashflow Recommendations */
+        .tax-milestone-item {{
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+        }}
+        .tax-date-badge {{
+            min-width: 64px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+            color: #FFFFFF;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.96rem;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(37, 99, 235, 0.22);
+        }}
+        .tax-date-badge.is-secondary {{
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.2);
+        }}
+        .tax-date-badge span {{
+            display: block;
+            font-size: 0.64rem;
+            font-weight: 500;
+            opacity: 0.85;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }}
+        .tax-item-title {{
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 3px;
+        }}
+        .tax-item-desc {{
+            font-size: 0.82rem;
+            color: #475569;
+            line-height: 1.5;
+        }}
+
+        .tax-step-item {{
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+        }}
+        .tax-step-num {{
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background-color: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            color: #1D4ED8;
+            font-size: 0.78rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }}
+
+        /* Subtle Neutral Footer Disclaimer Strip (no duplicate yellow box) */
+        .tax-disclaimer-strip {{
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 22px;
+            padding: 11px 15px;
+            border-radius: 10px;
+            background-color: #F1F5F9;
+            border: 1px solid #E2E8F0;
+            color: #475569;
+            font-size: 0.79rem;
+            line-height: 1.5;
+        }}
+        .tax-disclaimer-strip svg {{
+            flex-shrink: 0;
+            margin-top: 2px;
+            color: #64748B;
         }}
         </style>
         """,

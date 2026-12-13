@@ -13,9 +13,11 @@ import plotly.graph_objects as go
 from services.analytics import aggregate_by_platform, aggregate_by_month, aggregate_by_category
 from services.reporting import export_to_excel, export_to_pdf
 from dashboard.charts import (
+    create_platform_bar_chart,
     create_platform_pie_chart,
     create_revenue_trend_line_chart,
     format_currency_vnd,
+    render_donut_legend_html,
     FINTECH_COLORS
 )
 
@@ -23,7 +25,7 @@ from dashboard.charts import (
 def render_revenue_report_page(df: pd.DataFrame, filters: dict):
     """Renders dedicated Revenue Report page with Excel and PDF download triggers."""
     st.markdown("## Báo Cáo Doanh Thu & Hiệu Quả Đa Kênh")
-    st.caption("Báo cáo định kỳ phân bổ doanh số, hoa hồng và lợi nhuận hoạt động (trước thuế) cá nhân")
+    #st.caption("Báo cáo định kỳ phân bổ doanh số, hoa hồng và lợi nhuận hoạt động (trước thuế) cá nhân")
 
     if df.empty:
         st.warning("Không có dữ liệu để lập báo cáo với bộ lọc hiện tại.")
@@ -35,6 +37,7 @@ def render_revenue_report_page(df: pd.DataFrame, filters: dict):
 
     # 1. EXPORT ACTION BUTTONS
     st.markdown("### Xuất Báo Cáo Định Dạng Chuẩn")
+    data_source = (filters or {}).get("data_source", "Mô phỏng (6 tháng)")
     exp_col1, exp_col2 = st.columns(2)
 
     with exp_col1:
@@ -48,7 +51,12 @@ def render_revenue_report_page(df: pd.DataFrame, filters: dict):
         )
 
     with exp_col2:
-        pdf_bytes = export_to_pdf(df, platform_summary, filters)
+        pdf_bytes = export_to_pdf(
+            df,
+            platform_summary,
+            filters,
+            data_source=data_source,
+        )
         st.download_button(
             label="Tải Báo Cáo PDF (.pdf)",
             data=pdf_bytes,
@@ -109,30 +117,38 @@ def render_revenue_report_page(df: pd.DataFrame, filters: dict):
     b_col1, b_col2 = st.columns(2)
 
     with b_col1:
-        fig_pie = create_platform_pie_chart(platform_summary, metric="revenue", title="Phân Bổ Doanh Thu Theo Sàn TMĐT")
-        st.plotly_chart(fig_pie, use_container_width=True)
+        with st.container(key="chart_card_report_pie"):
+            st.markdown(
+                '<div class="chart-card-title">Phân Bổ Doanh Thu Theo Sàn TMĐT</div>',
+                unsafe_allow_html=True,
+            )
+            fig_pie = create_platform_pie_chart(
+                platform_summary,
+                metric="revenue",
+                show_title=False,
+                show_legend=False,
+            )
+            st.plotly_chart(fig_pie, use_container_width=True, config={"displayModeBar": False})
+            st.markdown(
+                render_donut_legend_html(platform_summary, metric="revenue"),
+                unsafe_allow_html=True,
+            )
 
     with b_col2:
-        colors = [FINTECH_COLORS.get(p, "#10B981") for p in platform_summary["platform"]]
-        fig_profit_bar = go.Figure(
-            go.Bar(
-                x=platform_summary["platform"],
-                y=platform_summary["profit"],
-                text=[format_currency_vnd(v) for v in platform_summary["profit"]],
-                textposition="auto",
-                marker=dict(color=colors),
-                hovertemplate="<b>%{x}</b><br>Lợi nhuận hoạt động (trước thuế): %{y:,.0f} ₫<extra></extra>"
+        with st.container(key="chart_card_report_bar"):
+            st.markdown(
+                '<div class="chart-card-title">So Sánh Lợi Nhuận Hoạt Động (Trước Thuế) Giữa Các Sàn</div>',
+                unsafe_allow_html=True,
             )
-        )
-        fig_profit_bar.update_layout(
-            title="So Sánh Lợi Nhuận Hoạt Động (Trước Thuế) Giữa Các Sàn",
-            xaxis_title="Nền tảng",
-            yaxis_title="Lợi nhuận (VND)",
-            template="plotly_white",
-            height=380,
-            margin=dict(l=40, r=30, t=50, b=40)
-        )
-        st.plotly_chart(fig_profit_bar, use_container_width=True)
+            fig_profit_bar = create_platform_bar_chart(
+                platform_summary,
+                metric="profit",
+                show_title=False,
+            )
+            st.plotly_chart(fig_profit_bar, use_container_width=True, config={"displayModeBar": False})
 
-    fig_trend = create_revenue_trend_line_chart(month_summary)
-    st.plotly_chart(fig_trend, use_container_width=True)
+    st.markdown('<div class="section-spacer"></div>', unsafe_allow_html=True)
+
+    with st.container(key="chart_card_report_trend"):
+        fig_trend = create_revenue_trend_line_chart(month_summary)
+        st.plotly_chart(fig_trend, use_container_width=True, config={"displayModeBar": False})

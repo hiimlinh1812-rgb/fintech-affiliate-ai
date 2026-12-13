@@ -18,6 +18,7 @@ from services.data_loader import (
 )
 from services.connectors.tiktok_uploader import parse_tiktok_affiliate_file
 from services.data_cleaner import STANDARD_COLUMNS
+from services.analytics import format_region_label
 import dashboard.styles as _styles_module
 from dashboard.overview import render_overview_page
 from dashboard.revenue_report import render_revenue_report_page
@@ -51,7 +52,7 @@ NAV_ITEMS = [
     ("Tổng Quan Hiệu Suất", ":material/bar_chart:"),
     ("Báo Cáo Doanh Thu", ":material/monitoring:"),
     ("AI Dự Báo & Tối Ưu", ":material/psychology:"),
-    ("Trợ Lý AI Chatbot", ":material/sms:"),
+    ("Trợ Lý AI Fintech Affiliate", ":material/sms:"),
     ("Pháp Lý & Thuế", ":material/balance:"),
 ]
 
@@ -67,6 +68,8 @@ def _set_data_source(target: str) -> None:
 def main():
     if "nav_choice" not in st.session_state:
         st.session_state["nav_choice"] = NAV_ITEMS[0][0]
+    elif st.session_state["nav_choice"] == "Trợ Lý AI Chatbot":
+        st.session_state["nav_choice"] = "Trợ Lý AI Fintech Affiliate"
     if "data_source_mode" not in st.session_state:
         st.session_state["data_source_mode"] = DATA_SOURCE_MODES[0]
 
@@ -132,7 +135,7 @@ def main():
         # MODE 2: UPLOAD DỮ LIỆU THẬT (EXCEL/CSV - TIKTOK SHOP)
         elif data_source == DATA_SOURCE_MODES[1]:
             uploaded_file = st.file_uploader(
-                "Tải file TikTok Shop (.xlsx / .csv):",
+                "Tải tệp dữ liệu (.xlsx / .csv):",
                 type=["xlsx", "csv"],
                 key="tiktok_file_uploader",
             )
@@ -174,7 +177,7 @@ def main():
                 except Exception as exc:
                     st.error(f"Không thể đọc tệp đã tải lên: {exc}")
             else:
-                st.caption("Hỗ trợ trực tiếp file đối soát 48 cột tiếng Việt từ TikTok Shop Affiliate.")
+                st.caption("Hỗ trợ tệp báo cáo đối soát (.xlsx / .csv) từ các nền tảng Affiliate (TikTok Shop, Shopee, Lazada...).")
 
         # MODE 3: LIVE API (ACCESSTRADE)
         else:
@@ -270,7 +273,8 @@ def main():
         region_filter = st.selectbox(
             "Khu vực (Region):",
             options=region_options,
-            index=0
+            index=0,
+            format_func=format_region_label,
         )
 
     # FILTER DATA IN MEMORY FROM LOADED DATASET
@@ -300,7 +304,7 @@ def main():
         render_revenue_report_page(df, filters_dict)
     elif nav_choice == "AI Dự Báo & Tối Ưu":
         render_ai_forecast_page(df, filters_dict)
-    elif nav_choice == "Trợ Lý AI Chatbot":
+    elif nav_choice == "Trợ Lý AI Fintech Affiliate":
         render_chatbot_page(df, filters_dict)
     elif nav_choice == "Pháp Lý & Thuế":
         render_legal_tax_page(df)

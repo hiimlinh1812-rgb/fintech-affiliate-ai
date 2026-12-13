@@ -9,7 +9,7 @@ import streamlit as st
 import pandas as pd
 
 from services.metrics import compute_kpis
-from services.analytics import aggregate_by_platform, aggregate_by_month
+from services.analytics import aggregate_by_platform, aggregate_by_month, format_region_label
 from dashboard.charts import (
     create_platform_bar_chart,
     create_platform_pie_chart,
@@ -133,8 +133,8 @@ def render_overview_page(df: pd.DataFrame, filters: dict):
     # Real Upload Guidance (chỉ hiện hướng dẫn khi chưa tải tệp; đã tải thì không hiện banner phía trên KPI)
     if data_source == "Upload Dữ liệu Thật (Excel/CSV)" and upload_summary is None:
         st.info(
-            "Vui lòng tải lên tệp đối soát đơn hàng TikTok Shop (`.xlsx` hoặc `.csv`) "
-            "ở mục **Nguồn Dữ Liệu** trên thanh Sidebar để xem phân tích thực tế."
+            "Vui lòng tải lên tệp dữ liệu đơn hàng / đối soát (.xlsx hoặc .csv) "
+            "tại mục Nguồn Dữ Liệu trên thanh Sidebar để xem phân tích thực tế."
         )
         return
 
@@ -331,6 +331,8 @@ def render_overview_page(df: pd.DataFrame, filters: dict):
             col_names.append("Trạng Thái")
 
         formatted_table = display_df[table_cols].copy()
+        if "region" in formatted_table.columns:
+            formatted_table["region"] = formatted_table["region"].map(format_region_label)
         formatted_table.columns = col_names
 
         st.dataframe(

@@ -8,6 +8,28 @@ from typing import Dict, Any, List
 import pandas as pd
 import numpy as np
 
+REGION_DISPLAY_MAP: Dict[str, str] = {
+    "Tất cả": "Tất cả",
+    "All": "Tất cả",
+    "Hanoi": "Hà Nội",
+    "Ho Chi Minh": "TP. Hồ Chí Minh",
+    "Da Nang": "Đà Nẵng",
+    "Can Tho": "Cần Thơ",
+    "Hai Phong": "Hải Phòng",
+}
+_REGION_DISPLAY_LOWER: Dict[str, str] = {
+    k.lower(): v for k, v in REGION_DISPLAY_MAP.items()
+}
+
+
+def format_region_label(region: Any) -> str:
+    """Maps raw region identifiers to Vietnamese diacritic display labels."""
+    if region is None or (isinstance(region, float) and pd.isna(region)):
+        return ""
+    key = str(region).strip()
+    return REGION_DISPLAY_MAP.get(key) or _REGION_DISPLAY_LOWER.get(key.lower(), key)
+
+
 
 def aggregate_by_platform(df: pd.DataFrame) -> pd.DataFrame:
     """Aggregates metrics grouped by Platform."""

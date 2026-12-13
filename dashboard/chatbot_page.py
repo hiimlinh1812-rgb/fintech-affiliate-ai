@@ -47,10 +47,7 @@ def _default_welcome_message() -> Dict[str, Any]:
     return {
         "role": "assistant",
         "content": (
-            "Xin chào! Tôi là **Trợ lý AI Fintech Affiliate** (hỗ trợ cả **Local NLP** và **Gemini Grounded AI**). "
-            "Tôi có thể phân tích doanh thu theo sàn/tháng, tìm sản phẩm đốt tiền Ads, dự báo doanh thu, "
-            "tính thuế TNCN 5% + GTGT 5% (ngưỡng 1 tỷ/năm), mô phỏng giả định What-If, "
-            "thống kê quyết toán TikTok Shop và chiến dịch thực tế trên AccessTrade."
+            "Xin chào! Tôi là **Trợ lý AI Fintech Affiliate**. Bạn có câu hỏi gì không? "
         ),
         "meta": None,
     }
@@ -107,7 +104,7 @@ def get_chatbot_instance() -> AffiliateChatbotAssistant:
 
 def render_chatbot_page(df: pd.DataFrame, filters: dict):
     """Renders the interactive 2-Tier Hybrid AI Assistant conversational interface."""
-    st.markdown("## Trợ Lý AI Phân Tích Dữ Liệu")
+    st.markdown("## Trợ Lý AI Fintech Affiliate")
 
     filters = filters or {}
     data_source = filters.get("data_source", "Mô phỏng (6 tháng)")
@@ -131,7 +128,7 @@ def render_chatbot_page(df: pd.DataFrame, filters: dict):
         ctrl_left, ctrl_right = st.columns([4, 1])
         with ctrl_left:
             use_gemini = st.toggle(
-                "Chế độ AI nâng cao (Gemini Grounded)",
+                "Chế độ AI nâng cao",
                 value=has_gemini_key,
                 key="chatbot_use_gemini",
                 help="Bật để dùng Gemini trả lời tự nhiên dựa trên 100% số liệu do Python xác thực; tự động chuyển về Local NLP nếu mất mạng hoặc chưa có API Key.",
@@ -171,7 +168,7 @@ def render_chatbot_page(df: pd.DataFrame, filters: dict):
                 _render_transparency_badge(msg["meta"])
 
     # Handle user text input
-    user_input = st.chat_input("Nhập câu hỏi về doanh thu, sản phẩm, thuế, giả định What-If...")
+    user_input = st.chat_input("Hỏi Trợ lý AI Fintech Affiliate")
     query = prompt_to_send or user_input
 
     if query:

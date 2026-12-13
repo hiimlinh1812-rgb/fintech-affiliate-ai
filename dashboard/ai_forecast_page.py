@@ -19,7 +19,7 @@ from dashboard.charts import format_currency_vnd
 def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
     """Renders the AI Forecast and Campaign Optimization Page."""
     st.markdown("## AI Dự Báo Doanh Thu & Gợi Ý Tối Ưu Chiến Dịch")
-    st.caption("Ứng dụng Hồi quy tuyến tính & Hệ luật chuyên gia")
+    #st.caption("Ứng dụng Hồi quy tuyến tính & Hệ luật chuyên gia")
 
     if df.empty:
         st.warning("Không có dữ liệu để thực hiện dự báo. Vui lòng mở rộng bộ lọc.")
@@ -75,7 +75,9 @@ def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
                 help="Root Mean Squared Error thực tế trên tập huấn luyện"
             )
 
-        # Plot Historical vs Fitted vs Forecast
+        st.markdown('<div class="section-spacer"></div>', unsafe_allow_html=True)
+
+        # Plot Historical vs Fitted vs Forecast inside white card with safe margins (zero clipping/overlap)
         hist_df = forecast_result["history_df"]
         fig_fc = go.Figure()
 
@@ -99,7 +101,7 @@ def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
                 y=hist_df["fitted_revenue"],
                 mode="lines",
                 name="Đường khớp hồi quy (Fitted Line)",
-                line=dict(color="#10B981", width=2, dash="dash"),
+                line=dict(color="#10B981", width=2.2, dash="dash"),
                 hovertemplate="Khớp tuyến tính: %{y:,.0f} ₫<extra></extra>"
             )
         )
@@ -112,7 +114,9 @@ def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
                 mode="markers+text",
                 name=f"Dự báo {next_month}",
                 text=[format_currency_vnd(fc_val)],
-                textposition="top center",
+                textposition="top left",
+                cliponaxis=False,
+                textfont=dict(color="#0F172A", size=12, family="Inter, sans-serif"),
                 marker=dict(color="#EF4444", size=14, symbol="star"),
                 hovertemplate=f"<b>Dự báo {next_month}</b>: " + "%{y:,.0f} ₫<extra></extra>"
             )
@@ -130,16 +134,46 @@ def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
             )
         )
 
-        fig_fc.update_layout(
-            title=f"Đồ Thị Hồi Quy Tuyến Tính & Dự Báo Doanh Thu Tháng {next_month}",
-            xaxis_title="Thời gian (Tháng)",
-            yaxis_title="Doanh thu (VND)",
-            template="plotly_white",
-            height=420,
-            hovermode="x unified",
-            legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5)
+        max_y = max(
+            float(hist_df["revenue"].max()) if not hist_df.empty else 0.0,
+            float(hist_df["fitted_revenue"].max()) if not hist_df.empty else 0.0,
+            float(fc_val or 0.0),
         )
-        st.plotly_chart(fig_fc, use_container_width=True)
+        y_range = [0, max_y * 1.22] if max_y > 0 else None
+
+        fig_fc.update_layout(
+            title=dict(
+                text=f"Đồ Thị Hồi Quy Tuyến Tính & Dự Báo Doanh Thu Tháng {next_month}",
+                font=dict(size=15, color="#0F172A", family="Inter, sans-serif"),
+                x=0,
+            ),
+            xaxis=dict(
+                title=dict(text="Thời gian (Tháng)", standoff=10, font=dict(size=11.5, color="#64748B")),
+                showgrid=False,
+                zeroline=False,
+                showline=False,
+                tickfont=dict(size=11.5, color="#334155"),
+            ),
+            yaxis=dict(
+                title=dict(text="Doanh thu (VND)", font=dict(size=11.5, color="#64748B")),
+                range=y_range,
+                gridcolor="#E2E8F0",
+                zeroline=False,
+                showline=False,
+                tickfont=dict(size=11, color="#64748B"),
+            ),
+            font=dict(family="Inter, sans-serif", color="#0F172A"),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            template="plotly_white",
+            height=430,
+            hovermode="x unified",
+            margin=dict(l=52, r=40, t=52, b=86),
+            legend=dict(orientation="h", yanchor="top", y=-0.24, xanchor="center", x=0.5, font=dict(size=11.5, color="#334155")),
+            hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", bordercolor="#0F172A"),
+        )
+        with st.container(key="chart_card_forecast"):
+            st.plotly_chart(fig_fc, use_container_width=True, config={"displayModeBar": False})
 
     st.markdown("---")
 

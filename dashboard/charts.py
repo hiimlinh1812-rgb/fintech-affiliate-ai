@@ -114,7 +114,7 @@ def create_platform_bar_chart(
                 text=[format_currency_vnd(v) for v in values],
                 textposition=text_positions,
                 insidetextanchor="end",
-                constraintext="none",
+                constraintext="inside",
                 cliponaxis=False,
                 textfont=dict(color=text_colors, size=11.5, family=_FONT_FAMILY),
                 width=0.62,
@@ -354,16 +354,22 @@ def create_revenue_trend_line_chart(month_df: pd.DataFrame) -> go.Figure:
 
     fig.update_layout(
         title=dict(text="Xu Hướng Doanh Số và Hoa Hồng Theo Thời Gian", font=dict(size=15, color=_TEXT_PRIMARY, family=_FONT_FAMILY), x=0),
-        xaxis=dict(title="Tháng", showgrid=False, zeroline=False, showline=False, tickfont=dict(size=11.5, color="#334155")),
-        yaxis=dict(title="Số tiền (VND)", gridcolor=_GRID_COLOR, zeroline=False, showline=False, tickfont=dict(size=11, color=_TEXT_SECONDARY)),
+        xaxis=dict(
+            title=dict(text="Tháng", standoff=10, font=dict(size=11.5, color=_TEXT_SECONDARY)),
+            showgrid=False,
+            zeroline=False,
+            showline=False,
+            tickfont=dict(size=11.5, color="#334155"),
+        ),
+        yaxis=dict(title=dict(text="Số tiền (VND)", font=dict(size=11.5, color=_TEXT_SECONDARY)), gridcolor=_GRID_COLOR, zeroline=False, showline=False, tickfont=dict(size=11, color=_TEXT_SECONDARY)),
         font=dict(family=_FONT_FAMILY, color=_TEXT_PRIMARY),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         template="plotly_white",
-        height=370,
+        height=390,
         hovermode="x unified",
-        margin=dict(l=44, r=24, t=48, b=52),
-        legend=dict(orientation="h", yanchor="top", y=-0.18, xanchor="center", x=0.5, font=dict(size=11.5, color="#334155")),
+        margin=dict(l=48, r=24, t=48, b=84),
+        legend=dict(orientation="h", yanchor="top", y=-0.26, xanchor="center", x=0.5, font=dict(size=11.5, color="#334155")),
         hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family=_FONT_FAMILY, bordercolor="#0F172A"),
     )
     return fig
@@ -421,10 +427,16 @@ def create_combo_revenue_profit_chart(month_df: pd.DataFrame) -> go.Figure:
 
     fig.update_layout(
         title=dict(text="Doanh Số và Lợi Nhuận Theo Thời Gian (Line & Bar)", font=dict(size=15, color=_TEXT_PRIMARY, family=_FONT_FAMILY), x=0),
-        xaxis=dict(title="Tháng", showgrid=False, zeroline=False, showline=False, tickfont=dict(size=11.5, color="#334155")),
-        yaxis=dict(title="Số tiền (VND)", gridcolor=_GRID_COLOR, zeroline=False, showline=False, tickfont=dict(size=11, color=_TEXT_SECONDARY)),
+        xaxis=dict(
+            title=dict(text="Tháng", standoff=10, font=dict(size=11.5, color=_TEXT_SECONDARY)),
+            showgrid=False,
+            zeroline=False,
+            showline=False,
+            tickfont=dict(size=11.5, color="#334155"),
+        ),
+        yaxis=dict(title=dict(text="Số tiền (VND)", font=dict(size=11.5, color=_TEXT_SECONDARY)), gridcolor=_GRID_COLOR, zeroline=False, showline=False, tickfont=dict(size=11, color=_TEXT_SECONDARY)),
         yaxis2=dict(
-            title="ROI (Hệ số)",
+            title=dict(text="ROI (Hệ số)", font=dict(size=11.5, color=_TEXT_SECONDARY)),
             overlaying="y",
             side="right",
             showgrid=False,
@@ -437,9 +449,9 @@ def create_combo_revenue_profit_chart(month_df: pd.DataFrame) -> go.Figure:
         plot_bgcolor="rgba(0,0,0,0)",
         barmode="group",
         template="plotly_white",
-        height=370,
-        margin=dict(l=44, r=44, t=48, b=52),
-        legend=dict(orientation="h", yanchor="top", y=-0.18, xanchor="center", x=0.5, font=dict(size=11.5, color="#334155")),
+        height=390,
+        margin=dict(l=48, r=48, t=48, b=84),
+        legend=dict(orientation="h", yanchor="top", y=-0.26, xanchor="center", x=0.5, font=dict(size=11.5, color="#334155")),
         hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family=_FONT_FAMILY, bordercolor="#0F172A"),
     )
     return fig
