@@ -319,6 +319,68 @@ class TestHybridChatbot(unittest.TestCase):
         self.assertEqual(ctx["tax_simulation"]["vat_rate_pct"], 5)
         self.assertEqual(ctx["tax_simulation"]["annual_threshold_vnd"], 1_000_000_000)
 
+    @patch("ai.llm_assistant.requests.post")
+    def test_hybrid_ai_defaults_to_offline_opt_in(self, mock_post):
+        # Default use_llm must be False (Offline-first privacy: never calls external Gemini API)
+        res = answer_with_hybrid_ai(
+            query="Doanh thu Shopee là bao nhiêu?",
+            df=self.df,
+            chatbot=self.bot,
+            api_key="fake_key_should_not_be_used",
+        )
+        self.assertEqual(res["engine"], "local_nlp")
+        self.assertIsNone(res["model"])
+        mock_post.assert_not_called()
+
+    def test_build_verified_context_excludes_order_id_and_pii(self):
+        import json
+
+        df_with_pii = self.df.copy()
+        df_with_pii["order_id"] = ["ORD-999001", "ORD-999002", "ORD-999003", "ORD-999004"]
+        df_with_pii["customer_name"] = ["Nguyen Van A", "Tran Thi B", "Le Van C", "Pham Thi D"]
+        df_with_pii["customer_email"] = ["a@example.com", "b@example.com", "c@example.com", "d@example.com"]
+        df_with_pii["phone"] = ["0912345678", "0987654321", "0901234567", "0934567890"]
+        df_with_pii["cccd"] = ["001099012345", "001099012346", "001099012347", "001099012348"]
+
+        extra = {
+            "upload_summary": {
+                "source_filename": "affiliate_orders_7717320156728444678.xlsx",
+                "order_ids": ["ORD-999001", "ORD-999002"],
+                "customer_email": "secret.creator@example.com",
+                "phone": "0912345678",
+                "total_rows": 4,
+                "settled_count": 4,
+                "refunded_orders_count": 0,
+                "refunded_items_total": 0,
+                "pending_or_other_count": 0,
+                "total_gmv": 174_000_000,
+                "total_commission": 18_200_000,
+                "avg_settlement_days": 7.0,
+            }
+        }
+        ctx = build_verified_context(
+            df_with_pii,
+            data_source="Upload Dữ liệu Thật (Excel/CSV)",
+            extra_context=extra,
+        )
+        serialized = json.dumps(ctx, ensure_ascii=False)
+
+        for forbidden in [
+            "ORD-999001",
+            "order_id",
+            "Nguyen Van A",
+            "a@example.com",
+            "secret.creator@example.com",
+            "0912345678",
+            "001099012345",
+            "affiliate_orders_7717320156728444678.xlsx",
+        ]:
+            self.assertNotIn(forbidden, serialized, f"PII/order identifier leaked into LLM context: {forbidden}")
+
+        # Aggregated anonymous stats remain intact
+        self.assertEqual(ctx["tiktok_upload_summary"]["settled_count"], 4)
+        self.assertEqual(ctx["tiktok_upload_summary"]["total_gmv"], 174_000_000)
+
 
 if __name__ == "__main__":
     unittest.main()

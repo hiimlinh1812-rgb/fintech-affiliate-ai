@@ -5,7 +5,10 @@ Complies with Section 23 of requirements.
 
 import unittest
 import pandas as pd
-from ai.linear_regression import train_and_forecast_monthly_revenue
+from ai.linear_regression import (
+    train_and_forecast_monthly_revenue,
+    evaluate_walk_forward_backtest,
+)
 from ai.chatbot import AffiliateChatbotAssistant
 
 
@@ -63,6 +66,57 @@ class TestAIModules(unittest.TestCase):
         # Recommendation query
         intent, _ = bot.identify_intent("Gợi ý tối ưu chi phí quảng cáo?")
         self.assertEqual(intent, "campaign_recommendation")
+
+    def test_walk_forward_backtest_compares_lr_vs_baselines(self):
+        # Strictly linear 6-month series: LR predicts next step with ~0 error, beating Naive & MA3
+        month_data = pd.DataFrame([
+            {"month": "2026-05", "revenue": 100_000_000},
+            {"month": "2026-06", "revenue": 120_000_000},
+            {"month": "2026-07", "revenue": 140_000_000},
+            {"month": "2026-08", "revenue": 160_000_000},
+            {"month": "2026-09", "revenue": 180_000_000},
+            {"month": "2026-10", "revenue": 200_000_000},
+        ])
+        bt = evaluate_walk_forward_backtest(month_data)
+        self.assertTrue(bt["success"])
+        self.assertEqual(bt["n_months"], 6)
+        self.assertEqual(bt["evaluated_steps"], 3)
+        self.assertEqual(bt["evaluated_months"], ["2026-08", "2026-09", "2026-10"])
+        self.assertEqual(len(bt["models"]), 3)
+
+        by_key = {m["model_key"]: m for m in bt["models"]}
+        self.assertEqual(by_key["linear_regression"]["mae"], 0.0)
+        self.assertEqual(by_key["naive_baseline"]["mae"], 20_000_000.0)
+        self.assertEqual(by_key["moving_average_3"]["mae"], 40_000_000.0)
+        self.assertEqual(bt["best_by_mae"], "linear_regression")
+        self.assertTrue(bt["lr_beats_baselines"])
+
+    def test_walk_forward_backtest_volatile_series_honest_insight(self):
+        # Oscillating series where Naive/MA3 outperforms univariate Linear Regression
+        volatile_data = pd.DataFrame([
+            {"month": "2026-05", "revenue": 100_000_000},
+            {"month": "2026-06", "revenue": 200_000_000},
+            {"month": "2026-07", "revenue": 110_000_000},
+            {"month": "2026-08", "revenue": 120_000_000},
+            {"month": "2026-09", "revenue": 125_000_000},
+            {"month": "2026-10", "revenue": 122_000_000},
+        ])
+        bt = evaluate_walk_forward_backtest(volatile_data)
+        self.assertTrue(bt["success"])
+        self.assertFalse(bt["lr_beats_baselines"])
+        self.assertIn("hạn chế", bt["insight"].lower())
+        self.assertIn("dnn", bt["insight"].lower())
+
+    def test_walk_forward_backtest_requires_at_least_4_months(self):
+        short_3m = pd.DataFrame([
+            {"month": "2026-08", "revenue": 100_000_000},
+            {"month": "2026-09", "revenue": 110_000_000},
+            {"month": "2026-10", "revenue": 120_000_000},
+        ])
+        bt = evaluate_walk_forward_backtest(short_3m)
+        self.assertFalse(bt["success"])
+        self.assertEqual(bt["evaluated_steps"], 0)
+        self.assertIn("4 tháng", bt["message"])
 
 
 if __name__ == "__main__":

@@ -1,12 +1,14 @@
 """
 Grounded Gemini LLM Assistant Module (Tier 3 — Hybrid Architecture)
-Uses Python-verified numerical context (Data-Grounded AI) to eliminate numeric hallucination,
-calls Gemini REST API directly via `requests` (timeout=10s, zero heavy SDK dependencies),
-supports multi-turn context (last 4 turns), and automatically falls back to Tier 1 Local NLP
-on missing key, network failure, timeout, or any HTTP error.
+Uses Python-verified anonymized aggregate context to reduce numeric hallucination
+(giảm thiểu ảo giác số liệu — Data-Grounded), calls Gemini REST API directly via
+`requests` (timeout=10s, zero heavy SDK dependencies), supports multi-turn context
+(last 4 turns), and automatically falls back to Tier 1 Local NLP on missing key,
+network failure, timeout, or any HTTP error.
 """
 
 import os
+import re
 import json
 import logging
 from typing import Dict, Any, List, Optional, Tuple
@@ -49,14 +51,65 @@ GEMINI_ENDPOINT_TEMPLATE = (
 
 SYSTEM_INSTRUCTION_VI = """Bạn là Trợ lý AI Phân tích Tài chính Fintech Affiliate chuyên nghiệp.
 
-NGUYÊN TẮC BẮT BUỘC (DATA-GROUNDED AI — CHỐNG ẢO GIÁC SỐ LIỆU):
-1. CHỈ được phép sử dụng ĐÚNG các con số đã được Python tính toán và xác thực trong khối JSON `VERIFIED_DATA_CONTEXT` đính kèm.
-2. TUYỆT ĐỐI KHÔNG tự sáng tác, suy đoán hay bịa đặt bất kỳ số liệu doanh thu, hoa hồng, ROI, đơn hàng, chiến dịch hay con số thuế nào không có trong `VERIFIED_DATA_CONTEXT`.
+NGUYÊN TẮC BẮT BUỘC (GIẢM THIỂU ẢO GIÁC SỐ LIỆU — DATA-GROUNDED):
+1. CHỈ được phép sử dụng ĐÚNG các con số tổng hợp đã được Python tính toán và xác thực trong khối JSON `VERIFIED_DATA_CONTEXT` đính kèm.
+2. KHÔNG tự sáng tác, suy đoán hay bịa đặt bất kỳ số liệu doanh thu, hoa hồng, ROI, đơn hàng, chiến dịch hay con số thuế nào không có trong `VERIFIED_DATA_CONTEXT`.
 3. Nếu người dùng hỏi thông tin không có trong `VERIFIED_DATA_CONTEXT` hoặc nằm ngoài phạm vi Affiliate/Fintech, hãy nói rõ ràng rằng hệ thống hiện chưa có dữ liệu đó và gợi ý câu hỏi liên quan đến dữ liệu hiện có.
 4. Trình bày bằng tiếng Việt tự nhiên, ngắn gọn, sắc bén, dùng gạch đầu dòng rõ ràng, giữ chuẩn đơn vị VNĐ (₫), %, x.
 5. Luôn dùng thuật ngữ "Lợi nhuận hoạt động (trước thuế)" cho chỉ số `profit`.
 6. Khi trả lời bất kỳ nội dung nào liên quan đến thuế (TNCN 5%, GTGT 5%, ngưỡng 1 tỷ đồng/năm trên Tổng Hoa Hồng), luôn kèm câu nhắc: "Công cụ mô phỏng, không thay thế tư vấn thuế."
 7. Nếu người dùng đặt câu hỏi nối tiếp (ví dụ: "Vậy tháng gần nhất của sàn đó thì sao?"), hãy dựa vào lịch sử trò chuyện và `VERIFIED_DATA_CONTEXT` (đặc biệt mục `by_platform`, `by_month` và `query_slice_verified`) để trả lời chính xác."""
+
+# Privacy guard: strict blocklist of order identifiers & PII keys that must NEVER be sent to Gemini
+_PII_BLOCKED_KEYS = frozenset({
+    "order_id",
+    "order_ids",
+    "ma_don_hang",
+    "customer_id",
+    "customer_name",
+    "buyer_id",
+    "buyer_name",
+    "buyer_username",
+    "recipient_name",
+    "email",
+    "customer_email",
+    "phone",
+    "phone_number",
+    "mobile",
+    "sdt",
+    "address",
+    "shipping_address",
+    "cccd",
+    "cmnd",
+    "id_card",
+    "national_id",
+    "tax_code",
+    "mst",
+    "bank_account",
+    "account_number",
+    "user_id",
+    "creator_id",
+    "publisher_id",
+    "source_filename",
+    "filename",
+    "file_path",
+})
+
+_ALLOWED_UPLOAD_SUMMARY_KEYS = (
+    "total_rows",
+    "settled_count",
+    "refunded_orders_count",
+    "refunded_items_total",
+    "pending_or_other_count",
+    "total_gmv",
+    "total_commission",
+    "avg_settlement_days",
+    "months",
+    "only_settled_applied",
+)
+
+_PII_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_PII_PHONE_RE = re.compile(r"(?<!\d)(?:\+?84|0)(?:3|5|7|8|9)\d{8}(?!\d)")
 
 
 def normalize_gemini_model(raw_model: Optional[str]) -> str:
@@ -106,12 +159,34 @@ def is_gemini_configured() -> bool:
     return bool(api_key) and api_key != "your_gemini_api_key_here"
 
 
+def _sanitize_for_llm(obj: Any) -> Any:
+    """Recursively strips any order_id or PII keys and masks accidental email/phone patterns."""
+    if isinstance(obj, dict):
+        cleaned: Dict[str, Any] = {}
+        for k, v in obj.items():
+            key_norm = str(k).strip().lower()
+            if key_norm in _PII_BLOCKED_KEYS or "order_id" in key_norm or "customer" in key_norm:
+                continue
+            cleaned[k] = _sanitize_for_llm(v)
+        return cleaned
+    if isinstance(obj, list):
+        return [_sanitize_for_llm(item) for item in obj]
+    if isinstance(obj, str):
+        text = _PII_EMAIL_RE.sub("[REDACTED_EMAIL]", obj)
+        text = _PII_PHONE_RE.sub("[REDACTED_PHONE]", text)
+        return text
+    return obj
+
+
 def _clean_records(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Converts numpy/pandas scalars cleanly for JSON serialization."""
+    """Converts numpy/pandas scalars cleanly for JSON serialization and strips PII keys."""
     cleaned = []
     for row in records:
         item = {}
         for k, v in row.items():
+            key_norm = str(k).strip().lower()
+            if key_norm in _PII_BLOCKED_KEYS or "order_id" in key_norm or "customer" in key_norm:
+                continue
             if hasattr(v, "item"):
                 item[k] = v.item()
             elif pd.isna(v):
@@ -201,10 +276,14 @@ def build_verified_context(
         )
         context["by_platform_and_month"] = _clean_records(pm.to_dict(orient="records"))
 
-    # TikTok Shop real upload summary if present
+    # TikTok Shop / uploaded file anonymized aggregate summary only (no filename, order_id, or PII)
     upload_summary = extra_context.get("upload_summary")
-    if upload_summary:
-        context["tiktok_upload_summary"] = upload_summary
+    if isinstance(upload_summary, dict) and upload_summary:
+        context["tiktok_upload_summary"] = {
+            k: upload_summary[k]
+            for k in _ALLOWED_UPLOAD_SUMMARY_KEYS
+            if k in upload_summary
+        }
 
     # AccessTrade Live API summary & compact top campaigns if present
     live_meta = extra_context.get("live_accesstrade")
@@ -241,7 +320,7 @@ def build_verified_context(
             "local_verified_answer": local_result.get("answer", ""),
         }
 
-    return context
+    return _sanitize_for_llm(context)
 
 
 def _build_gemini_contents(
@@ -291,17 +370,18 @@ def answer_with_hybrid_ai(
     data_source: str = "Mô phỏng (6 tháng)",
     extra_context: Optional[Dict[str, Any]] = None,
     chat_history: Optional[List[Dict[str, Any]]] = None,
-    use_llm: bool = True,
+    use_llm: bool = False,
     chatbot: Optional[AffiliateChatbotAssistant] = None,
     api_key: Optional[str] = None,
     model: Optional[str] = None,
     timeout: int = GEMINI_TIMEOUT_SECONDS,
 ) -> Dict[str, Any]:
     """
-    2-Tier Hybrid Chatbot entry point:
+    2-Tier Hybrid Chatbot entry point (Offline-first by default):
       1. Always executes Tier 1 Local NLP & Entity Engine first (deterministic Python facts).
-      2. If `use_llm=True` and Gemini API key is configured, calls Gemini REST API
-         with `VERIFIED_DATA_CONTEXT` + up to 4 recent turns (timeout=10s).
+      2. Only when `use_llm=True` (explicit user opt-in) and Gemini API key is configured,
+         calls Gemini REST API with anonymized aggregate `VERIFIED_DATA_CONTEXT`
+         (giảm thiểu ảo giác số liệu — Data-Grounded) + up to 4 recent turns (timeout=10s).
       3. Automatically falls back to Tier 1 Local NLP (`engine="local_fallback"`) on any error.
     """
     bot = chatbot or AffiliateChatbotAssistant()

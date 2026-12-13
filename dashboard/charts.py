@@ -161,7 +161,7 @@ def create_platform_bar_chart(
         template="plotly_white",
         height=330,
         margin=dict(l=46, r=16, t=44 if show_title else 14, b=32),
-        hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family=_FONT_FAMILY, bordercolor="#0F172A"),
+        hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family=_FONT_FAMILY, bordercolor="#0F172A", namelength=-1),
     )
     return fig
 
@@ -203,7 +203,7 @@ def create_top_products_bar_chart(products_df: pd.DataFrame, metric: str = "reve
         template="plotly_white",
         height=400,
         margin=dict(l=40, r=40, t=48, b=40),
-        hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family=_FONT_FAMILY, bordercolor="#0F172A"),
+        hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family=_FONT_FAMILY, bordercolor="#0F172A", namelength=-1),
     )
     return fig
 
@@ -294,7 +294,7 @@ def create_platform_pie_chart(
             font=dict(size=11.5, color="#334155", family=_FONT_FAMILY),
             bgcolor="rgba(0,0,0,0)",
         ),
-        hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family=_FONT_FAMILY, bordercolor="#0F172A"),
+        hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family=_FONT_FAMILY, bordercolor="#0F172A", namelength=-1),
     )
     return fig
 
@@ -370,7 +370,7 @@ def create_revenue_trend_line_chart(month_df: pd.DataFrame) -> go.Figure:
         hovermode="x unified",
         margin=dict(l=48, r=24, t=48, b=84),
         legend=dict(orientation="h", yanchor="top", y=-0.26, xanchor="center", x=0.5, font=dict(size=11.5, color="#334155")),
-        hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family=_FONT_FAMILY, bordercolor="#0F172A"),
+        hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family=_FONT_FAMILY, bordercolor="#0F172A", namelength=-1),
     )
     return fig
 
@@ -452,6 +452,6 @@ def create_combo_revenue_profit_chart(month_df: pd.DataFrame) -> go.Figure:
         height=390,
         margin=dict(l=48, r=48, t=48, b=84),
         legend=dict(orientation="h", yanchor="top", y=-0.26, xanchor="center", x=0.5, font=dict(size=11.5, color="#334155")),
-        hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family=_FONT_FAMILY, bordercolor="#0F172A"),
+        hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family=_FONT_FAMILY, bordercolor="#0F172A", namelength=-1),
     )
     return fig

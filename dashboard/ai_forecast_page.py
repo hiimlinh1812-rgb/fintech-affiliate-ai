@@ -5,6 +5,7 @@ and rule-based strategic recommendations.
 Complies with Section 13, 14, 17 of requirements.
 """
 
+from html import escape
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -12,8 +13,31 @@ import plotly.graph_objects as go
 
 from services.analytics import aggregate_by_month, aggregate_by_platform
 from services.recommendation import generate_recommendations
-from ai.linear_regression import train_and_forecast_monthly_revenue
+from ai.linear_regression import (
+    train_and_forecast_monthly_revenue,
+    evaluate_walk_forward_backtest,
+)
 from dashboard.charts import format_currency_vnd
+
+_BACKTEST_DISPLAY_NAMES = {
+    "linear_regression": "Hồi quy tuyến tính (Mô hình AI)",
+    "naive_baseline": "Giữ nguyên tháng trước (Naive)",
+    "moving_average_3": "Trung bình 3 tháng gần nhất (MA 3 tháng)",
+}
+
+
+def _format_short_vnd_vi(val: float) -> str:
+    """Formats VND concisely in Vietnamese units (triệu đ / tỷ đ) for summary text."""
+    abs_val = abs(float(val))
+    if abs_val >= 1_000_000_000:
+        num = f"{val / 1_000_000_000:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+        return f"{num} tỷ đ"
+    if abs_val >= 1_000_000:
+        num = f"{val / 1_000_000:.1f}".rstrip("0").rstrip(".").replace(".", ",")
+        return f"{num} triệu đ"
+    if abs_val >= 1_000:
+        return f"{val / 1_000:.0f} nghìn đ"
+    return f"{int(val):,} đ"
 
 
 def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
@@ -122,7 +146,7 @@ def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
             )
         )
 
-        # Connect last historical to forecast with a dotted projection line
+        # Connect last historical to forecast with a dotted projection line (excluded from hover)
         fig_fc.add_trace(
             go.Scatter(
                 x=[hist_df.iloc[-1]["month"], next_month],
@@ -130,7 +154,8 @@ def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
                 mode="lines",
                 name="Khoảng ngoại suy dự báo",
                 line=dict(color="#EF4444", width=2, dash="dot"),
-                showlegend=False
+                showlegend=False,
+                hoverinfo="skip",
             )
         )
 
@@ -170,10 +195,102 @@ def render_ai_forecast_page(df: pd.DataFrame, filters: dict):
             hovermode="x unified",
             margin=dict(l=52, r=40, t=52, b=86),
             legend=dict(orientation="h", yanchor="top", y=-0.24, xanchor="center", x=0.5, font=dict(size=11.5, color="#334155")),
-            hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", bordercolor="#0F172A"),
+            hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", bordercolor="#0F172A", namelength=-1),
         )
         with st.container(key="chart_card_forecast"):
             st.plotly_chart(fig_fc, use_container_width=True, config={"displayModeBar": False})
+
+        st.markdown('<div class="section-spacer"></div>', unsafe_allow_html=True)
+
+        # Walk-Forward Backtest vs Baselines inside collapsed-by-default expander
+        with st.expander("Kiểm Chứng Độ Chính Xác Dự Báo (Bấm để xem chi tiết)", expanded=False):
+            backtest_res = evaluate_walk_forward_backtest(month_summary)
+            if not backtest_res["success"]:
+                st.markdown(
+                    f'<p style="color:#64748B; font-size:0.86rem; margin:4px 0 0 0;">'
+                    f'{escape(backtest_res["message"])}</p>',
+                    unsafe_allow_html=True,
+                )
+            else:
+                n_steps = backtest_res["evaluated_steps"]
+                eval_months_str = ", ".join(backtest_res["evaluated_months"])
+                st.markdown(
+                    f'<p style="color:#64748B; font-size:0.86rem; margin:2px 0 14px 0; line-height:1.45;">'
+                    f'Thử nghiệm dùng dữ liệu quá khứ để đoán trước {n_steps} tháng gần nhất '
+                    f'({escape(eval_months_str)}) rồi đối chiếu với doanh thu thực tế. '
+                    f'Sai số càng nhỏ, dự báo càng chính xác.</p>',
+                    unsafe_allow_html=True,
+                )
+
+                best_mae_key = backtest_res["best_by_mae"]
+                best_model_item = next(
+                    (m for m in backtest_res["models"] if m["model_key"] == best_mae_key),
+                    backtest_res["models"][0],
+                )
+
+                row_html_parts = []
+                for m in backtest_res["models"]:
+                    m_key = m["model_key"]
+                    display_name = _BACKTEST_DISPLAY_NAMES.get(m_key, m["model_name"])
+                    is_best = m_key == best_mae_key
+                    if is_best:
+                        result_html = (
+                            '<span style="display:inline-block; background:#DCFCE7; color:#15803D; '
+                            'font-weight:600; padding:3px 10px; border-radius:999px; font-size:0.78rem;">'
+                            'Chính xác nhất</span>'
+                        )
+                    elif m_key == "linear_regression":
+                        result_html = (
+                            '<span style="color:#2563EB; font-weight:500; font-size:0.82rem;">'
+                            'Mô hình hiện tại</span>'
+                        )
+                    else:
+                        result_html = (
+                            '<span style="color:#64748B; font-weight:500; font-size:0.82rem;">'
+                            'Mốc tham chiếu</span>'
+                        )
+
+                    row_bg = "background:#F0FDF4;" if is_best else "background:#FFFFFF;"
+                    name_weight = "font-weight:600; color:#0F172A;" if is_best else "font-weight:500; color:#1E293B;"
+                    row_html_parts.append(
+                        f'<tr style="{row_bg} border-bottom:1px solid #E2E8F0;">'
+                        f'<td style="padding:10px 12px; {name_weight} font-size:0.86rem;">{escape(display_name)}</td>'
+                        f'<td style="padding:10px 12px; text-align:right; font-variant-numeric:tabular-nums; color:#0F172A; font-size:0.86rem;">{escape(format_currency_vnd(m["mae"]))}</td>'
+                        f'<td style="padding:10px 12px; text-align:right; font-variant-numeric:tabular-nums; color:#334155; font-size:0.86rem;">{escape(format_currency_vnd(m["rmse"]))}</td>'
+                        f'<td style="padding:10px 12px; text-align:center; white-space:nowrap;">{result_html}</td>'
+                        f'</tr>'
+                    )
+
+                table_html = (
+                    '<div style="overflow-x:auto; border:1px solid #E2E8F0; border-radius:10px;">'
+                    '<table style="width:100%; border-collapse:collapse; font-family:Inter, sans-serif;">'
+                    '<thead>'
+                    '<tr style="background:#F8FAFC; border-bottom:1px solid #E2E8F0;">'
+                    '<th style="padding:10px 12px; text-align:left; font-size:0.8rem; font-weight:600; color:#475569;">Phương pháp dự báo</th>'
+                    '<th style="padding:10px 12px; text-align:right; font-size:0.8rem; font-weight:600; color:#475569;">Sai số trung bình (MAE)</th>'
+                    '<th style="padding:10px 12px; text-align:right; font-size:0.8rem; font-weight:600; color:#475569;">Sai số lệch lớn (RMSE)</th>'
+                    '<th style="padding:10px 12px; text-align:center; font-size:0.8rem; font-weight:600; color:#475569;">Kết quả</th>'
+                    '</tr>'
+                    '</thead>'
+                    f'<tbody>{"".join(row_html_parts)}</tbody>'
+                    '</table>'
+                    '</div>'
+                )
+                st.markdown(table_html, unsafe_allow_html=True)
+
+                best_display_name = _BACKTEST_DISPLAY_NAMES.get(
+                    best_model_item["model_key"], best_model_item["model_name"]
+                )
+                best_mae_short = _format_short_vnd_vi(best_model_item["mae"])
+                conclusion_html = (
+                    f'<div style="margin-top:12px; padding:10px 14px; border-radius:10px; '
+                    f'background:#F8FAFC; border:1px solid #E2E8F0; color:#334155; font-size:0.84rem; line-height:1.45;">'
+                    f'<span><strong>Kết luận:</strong> Trên tập dữ liệu hiện tại ({backtest_res["n_months"]} tháng), '
+                    f'phương pháp <strong>{escape(best_display_name)}</strong> đạt sai số trung bình thấp nhất '
+                    f'(~{escape(best_mae_short)}).</span>'
+                    f'</div>'
+                )
+                st.markdown(conclusion_html, unsafe_allow_html=True)
 
     st.markdown("---")
 

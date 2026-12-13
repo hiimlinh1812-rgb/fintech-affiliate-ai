@@ -123,24 +123,25 @@ def render_chatbot_page(df: pd.DataFrame, filters: dict):
     if "chat_messages" not in st.session_state:
         st.session_state.chat_messages = [_default_welcome_message()]
 
-    # Compact Control Bar (Gemini Toggle + Key Status + Clear Chat Button)
+    # Compact Control Bar (Opt-in Gemini Toggle + Privacy Notice + Clear Chat Button)
     with st.container(key="card_chat_controls"):
         ctrl_left, ctrl_right = st.columns([4, 1])
         with ctrl_left:
             use_gemini = st.toggle(
                 "Chế độ AI nâng cao",
-                value=has_gemini_key,
+                value=False,
                 key="chatbot_use_gemini",
-                help="Bật để dùng Gemini trả lời tự nhiên dựa trên 100% số liệu do Python xác thực; tự động chuyển về Local NLP nếu mất mạng hoặc chưa có API Key.",
+                help="Mặc định tắt (Offline-first). Khi bật, Gemini chỉ nhận chỉ số tổng hợp ẩn danh do Python tính toán nhằm giảm thiểu ảo giác số liệu (Data-Grounded); tự động chuyển về Local NLP nếu mất mạng hoặc chưa có API Key.",
             )
             if has_gemini_key:
+                mode_label = "Gemini Grounded" if use_gemini else "Local NLP (Offline-first)"
                 st.caption(
-                    f"Trạng thái khóa: **Đã sẵn sàng** (`{gemini_model}`) · "
-                    f"Nguồn đang phân tích: **{data_source}**"
+                    f"Trạng thái: **Đã sẵn sàng** (`{gemini_model}`) · "
+                    f"Chế độ: **{mode_label}** · Nguồn đang phân tích: **{data_source}**"
                 )
             else:
                 st.caption(
-                    f"Trạng thái khóa: **Chưa cấu hình GEMINI_API_KEY — đang dùng Local NLP** · "
+                    f"Trạng thái: **Chưa cấu hình GEMINI_API_KEY — đang dùng Local NLP** · "
                     f"Nguồn đang phân tích: **{data_source}**"
                 )
         with ctrl_right:

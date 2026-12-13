@@ -22,9 +22,11 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Temporary files, logs & generated exports
+# Temporary files, logs, real uploads & generated exports
 *.log
 *.tmp
 *.bak
+*.xlsx
+data/uploads/
 exports/*.xlsx
 exports/*.pdf

@@ -1230,6 +1230,47 @@ def inject_custom_styles() -> None:
             margin-top: 2px;
             color: #64748B;
         }}
+
+        /* =========================================================
+           FINTECH SAAS EXPANDER (WHITE CARD, SUBTLE BORDER)
+           ========================================================= */
+        div[data-testid="stExpander"] {{
+            background-color: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+            overflow: hidden !important;
+        }}
+        div[data-testid="stExpander"] > details {{
+            background-color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 12px !important;
+        }}
+        div[data-testid="stExpander"] > details > summary {{
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            font-weight: 600 !important;
+            padding: 13px 18px !important;
+            border-radius: 12px !important;
+            transition: background-color 0.15s ease !important;
+        }}
+        div[data-testid="stExpander"] > details > summary:hover {{
+            background-color: #F8FAFC !important;
+        }}
+        div[data-testid="stExpander"] > details > summary p {{
+            color: #0F172A !important;
+            font-weight: 600 !important;
+            font-size: 0.94rem !important;
+            margin: 0 !important;
+        }}
+        div[data-testid="stExpander"] > details > summary svg {{
+            color: #64748B !important;
+        }}
+        div[data-testid="stExpander"] [data-testid="stExpanderDetails"] {{
+            background-color: #FFFFFF !important;
+            border-top: 1px solid #F1F5F9 !important;
+            padding: 12px 18px 18px 18px !important;
+        }}
         </style>
         """,
         unsafe_allow_html=True,
